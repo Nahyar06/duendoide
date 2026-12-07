@@ -1,5 +1,5 @@
 export function initAmbiance(onSplashComplete) {
-    const YOUTUBE_VIDEO_ID = 'u1-QqVQikvk';
+    const YOUTUBE_VIDEO_ID = 'aAkMkVFwAoo';
 
     const snowCanvas = document.getElementById('global-snow');
     const snowCtx = snowCanvas.getContext('2d');
@@ -105,7 +105,7 @@ export function initAmbiance(onSplashComplete) {
     function updateSnowUI() {
         if (snowActive) {
             snowCanvas.classList.add('active');
-            snowToggle.classList.add('btn-active');
+            snowToggle.classList.add('active-item');
             splashSnowBtn.classList.add('btn-active');
             snowToggle.textContent = '❄️ Desactivar Nieve';
             splashSnowBtn.textContent = '❄️ Desactivar Nieve';
@@ -115,7 +115,7 @@ export function initAmbiance(onSplashComplete) {
             }
         } else {
             snowCanvas.classList.remove('active');
-            snowToggle.classList.remove('btn-active');
+            snowToggle.classList.remove('active-item');
             splashSnowBtn.classList.remove('btn-active');
             snowToggle.textContent = '❄️ Activar Nieve';
             splashSnowBtn.textContent = '❄️ Activar Nieve';
@@ -167,12 +167,12 @@ export function initAmbiance(onSplashComplete) {
 
     function updateMusicUI() {
         if (isPlayingMusic) {
-            musicToggle.classList.add('btn-active');
+            musicToggle.classList.add('active-item');
             splashMusicBtn.classList.add('btn-active');
             musicToggle.textContent = '🔇 Desactivar Música';
             splashMusicBtn.textContent = '🔇 Desactivar Música';
         } else {
-            musicToggle.classList.remove('btn-active');
+            musicToggle.classList.remove('active-item');
             splashMusicBtn.classList.remove('btn-active');
             musicToggle.textContent = '🎵 Activar Música';
             splashMusicBtn.textContent = '🎵 Activar Música';

@@ -4,10 +4,41 @@ import { initAmbiance } from './modules/ambiance.js';
 import { initStorybook } from './modules/storybook.js';
 import { initGame } from './modules/game.js';
 
-function startApp() {
-    const storybook = initStorybook();
+function initDropdownMenu() {
+    const toggleBtn = document.getElementById('menu-toggle-btn');
+    const panel = document.getElementById('nav-dropdown-panel');
+    if (!toggleBtn || !panel) return;
 
-    initAuth({
+    toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        panel.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!panel.contains(e.target) && !toggleBtn.contains(e.target)) {
+            panel.classList.add('hidden');
+        }
+    });
+
+    panel.querySelectorAll('.dropdown-link, #reopen-book-btn').forEach(item => {
+        item.addEventListener('click', () => {
+            panel.classList.add('hidden');
+        });
+    });
+}
+
+function startApp() {
+    initDropdownMenu();
+
+    let authController = null;
+
+    const storybook = initStorybook(() => {
+        if (authController) {
+            authController.promptLoginIfNeeded();
+        }
+    });
+
+    authController = initAuth({
         onProgressLoaded: (progress) => {
             if (progress.libroLeido) {
                 storybook.closeStorybook();
@@ -19,6 +50,8 @@ function startApp() {
         const progress = getUserProgress();
         if (!progress.libroLeido) {
             storybook.openStorybook();
+        } else if (authController) {
+            authController.promptLoginIfNeeded();
         }
     });
 

@@ -4,13 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yadhira's Corporation | Edición Navideña</title>
-    <link rel="stylesheet" href="css/main.css?v=9">
+    <link rel="stylesheet" href="css/main.css?v=10">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Lora:ital,wght@0,500;0,700;1,400&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <canvas id="global-snow" class="active"></canvas>
     <div id="yt-music-player" style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; bottom:0; right:0;"></div>
+
+    <div class="nav-dropdown-wrapper">
+        <button id="menu-toggle-btn" class="menu-toggle-btn" aria-label="Abrir menú">
+            <span class="menu-icon">☰</span>
+            <span class="menu-label">Menú</span>
+        </button>
+
+        <div id="nav-dropdown-panel" class="nav-dropdown-panel hidden">
+            <div class="dropdown-auth-section">
+                <button id="google-login-btn" class="btn-google dropdown-google-btn">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                    <span>Iniciar sesión con Google</span>
+                </button>
+
+                <div id="user-profile-badge" class="user-profile-card hidden">
+                    <img id="user-avatar" src="assets/img/logo.png" alt="Perfil">
+                    <div class="user-details">
+                        <strong id="user-name">Usuario</strong>
+                        <span>Progreso sincronizado</span>
+                    </div>
+                    <button id="google-logout-btn" class="btn-logout" title="Cerrar sesión">Salir</button>
+                </div>
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <div class="dropdown-items">
+                <button id="theme-toggle" class="dropdown-item">🌙 Modo Noche</button>
+                <button id="snow-toggle" class="dropdown-item active-item">❄️ Desactivar Nieve</button>
+                <button id="music-toggle" class="dropdown-item active-item">🔇 Desactivar Música</button>
+                <button id="reopen-book-btn" class="dropdown-item">📖 Leer Cuento</button>
+                <a href="#galeria" class="dropdown-item dropdown-link">🎁 Explorar Álbum</a>
+                <a href="#minijuego" class="dropdown-item dropdown-link">⛄ Minijuego Navideño</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="welcome-auth-modal" class="welcome-modal hidden">
+        <div class="welcome-modal-box">
+            <button id="close-welcome-modal" class="welcome-close-btn" aria-label="Cerrar">&times;</button>
+            <div class="welcome-icon">🎄✨</div>
+            <h3>¡Guarda tu Aventura Navideña!</h3>
+            <p>Inicia sesión con tu cuenta de Google para guardar tu avance del cuento y tus récords en el minijuego desde cualquier dispositivo.</p>
+            <button id="modal-google-login-btn" class="btn-google modal-google-btn">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                <span>Continuar con Google</span>
+            </button>
+            <button id="skip-welcome-btn" class="welcome-skip-btn">Seguir como invitado</button>
+        </div>
+    </div>
 
     <div id="splash-screen" class="splash-screen">
         <div class="christmas-lights top-lights">
@@ -82,28 +132,11 @@
             <span></span><span></span><span></span><span></span><span></span>
         </div>
 
-        <div class="auth-topbar">
-            <button id="google-login-btn" class="btn-google">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-                <span>Guardar progreso con Google</span>
-            </button>
-
-            <div id="user-profile-badge" class="user-profile-badge hidden">
-                <img id="user-avatar" src="assets/img/logo.png" alt="Perfil">
-                <span>Hola, <strong id="user-name">Usuario</strong></span>
-                <button id="google-logout-btn" class="btn-logout" title="Cerrar sesión">Salir</button>
-            </div>
-        </div>
-
         <div class="hero-content">
             <span class="badge">🎄 Yadhira's Corporation • Especial de Navidad ✨</span>
             <h1>Las Increíbles Aventuras Navideñas de Yadhira</h1>
             <p>Un recorrido mágico lleno de espíritu festivo, amistades inolvidables y tardes llenas de arte y alegría junto a toda la familia.</p>
             <div class="controls">
-                <button id="theme-toggle" class="btn-secondary">🌙 Noche de Paz</button>
-                <button id="snow-toggle" class="btn-secondary btn-active">❄️ Desactivar Nieve</button>
-                <button id="music-toggle" class="btn-secondary btn-active">🔇 Desactivar Música</button>
-                <button id="reopen-book-btn" class="btn-secondary">📖 Leer Cuento</button>
                 <a href="#galeria" class="btn-primary">🎁 Explorar Álbum ↓</a>
                 <a href="#minijuego" class="btn-game">⛄ Minijuego Navideño</a>
             </div>
@@ -177,6 +210,6 @@
         <p>🎄 ¡Feliz Navidad les desea Yadhira's Corporation! 🎁</p>
     </footer>
 
-    <script type="module" src="js/main.js?v=9"></script>
+    <script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>

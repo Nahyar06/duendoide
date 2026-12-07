@@ -3,6 +3,7 @@ import { signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstati
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 let currentUser = null;
+let authChecked = false;
 let userProgress = {
     libroLeido: false,
     mejorPuntaje: 0
@@ -10,11 +11,48 @@ let userProgress = {
 
 export function initAuth(callbacks = {}) {
     const loginBtn = document.getElementById('google-login-btn');
+    const modalLoginBtn = document.getElementById('modal-google-login-btn');
     const logoutBtn = document.getElementById('google-logout-btn');
     const userBadge = document.getElementById('user-profile-badge');
     const userAvatar = document.getElementById('user-avatar');
     const userName = document.getElementById('user-name');
     const bestScoreEl = document.getElementById('best-score');
+
+    const welcomeModal = document.getElementById('welcome-auth-modal');
+    const closeWelcomeBtn = document.getElementById('close-welcome-modal');
+    const skipWelcomeBtn = document.getElementById('skip-welcome-btn');
+
+    function hideWelcomeModal() {
+        if (welcomeModal) {
+            welcomeModal.classList.add('hidden');
+        }
+        sessionStorage.setItem('welcomePromptDismissed', 'true');
+    }
+
+    if (closeWelcomeBtn) closeWelcomeBtn.addEventListener('click', hideWelcomeModal);
+    if (skipWelcomeBtn) skipWelcomeBtn.addEventListener('click', hideWelcomeModal);
+
+    async function handleGoogleSignIn() {
+        try {
+            await signInWithPopup(auth, googleProvider);
+            hideWelcomeModal();
+        } catch (error) {
+            console.error('Error al iniciar sesión:', error);
+        }
+    }
+
+    if (loginBtn) loginBtn.addEventListener('click', handleGoogleSignIn);
+    if (modalLoginBtn) modalLoginBtn.addEventListener('click', handleGoogleSignIn);
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error('Error al cerrar sesión:', error);
+            }
+        });
+    }
 
     async function loadUserProgress(user) {
         const userRef = doc(db, 'usuarios', user.uid);
@@ -43,29 +81,16 @@ export function initAuth(callbacks = {}) {
         }
     }
 
-    loginBtn.addEventListener('click', async () => {
-        try {
-            await signInWithPopup(auth, googleProvider);
-        } catch (error) {
-            console.error('Error al iniciar sesión:', error);
-        }
-    });
-
-    logoutBtn.addEventListener('click', async () => {
-        try {
-            await signOut(auth);
-        } catch (error) {
-            console.error('Error al cerrar sesión:', error);
-        }
-    });
-
     onAuthStateChanged(auth, async (user) => {
         currentUser = user;
+        authChecked = true;
+
         if (user) {
             loginBtn.classList.add('hidden');
             userBadge.classList.remove('hidden');
             userAvatar.src = user.photoURL || 'assets/img/logo.png';
             userName.textContent = user.displayName ? user.displayName.split(' ')[0] : 'Usuario';
+            hideWelcomeModal();
             await loadUserProgress(user);
         } else {
             loginBtn.classList.remove('hidden');
@@ -74,6 +99,15 @@ export function initAuth(callbacks = {}) {
             if (bestScoreEl) bestScoreEl.textContent = '0';
         }
     });
+
+    return {
+        promptLoginIfNeeded: () => {
+            const dismissed = sessionStorage.getItem('welcomePromptDismissed') === 'true';
+            if (authChecked && !currentUser && !dismissed && welcomeModal) {
+                welcomeModal.classList.remove('hidden');
+            }
+        }
+    };
 }
 
 export async function saveBookCompleted() {

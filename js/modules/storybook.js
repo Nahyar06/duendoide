@@ -1,6 +1,6 @@
 import { saveBookCompleted } from './auth.js';
 
-export function initStorybook() {
+export function initStorybook(onBookClosed) {
     const storybookOverlay = document.getElementById('storybook-overlay');
     const christmasBook = document.getElementById('christmas-book');
     const pageChapterLabel = document.getElementById('page-chapter-label');
@@ -107,6 +107,9 @@ export function initStorybook() {
             saveBookCompleted();
             storybookOverlay.classList.add('hidden');
             document.body.style.overflow = '';
+            if (typeof onBookClosed === 'function') {
+                onBookClosed();
+            }
             setTimeout(resetBookState, 800);
         }
     }
