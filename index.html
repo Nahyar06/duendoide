@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yadhira's Corporation | Edición Navideña</title>
-    <link rel="stylesheet" href="css/main.css?v=7">
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css?v=8">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Lora:ital,wght@0,500;0,700;1,400&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -35,6 +35,43 @@
                 <button id="splash-snow-btn" class="btn-secondary btn-active">❄️ Desactivar Nieve</button>
             </div>
             <p id="autoplay-hint" class="autoplay-hint"></p>
+        </div>
+    </div>
+
+    <div id="storybook-overlay" class="storybook-overlay hidden">
+        <div class="book-stage">
+            <div id="christmas-book" class="christmas-book">
+                <div id="book-cover" class="book-cover">
+                    <div class="book-spine"></div>
+                    <div class="book-corner top-left"></div>
+                    <div class="book-corner top-right"></div>
+                    <div class="book-corner bottom-left"></div>
+                    <div class="book-corner bottom-right"></div>
+                    <div class="cover-inner">
+                        <span class="cover-star">⭐</span>
+                        <h2>Crónicas de Navidad</h2>
+                        <p class="cover-author">La Historia Secreta de Yadhi</p>
+                        <div class="cover-divider">❄️ 🎄 ❄️</div>
+                        <span class="tap-prompt">Toca la pantalla para abrir el libro</span>
+                    </div>
+                </div>
+
+                <div id="book-page-view" class="book-page-view">
+                    <div class="page-border">
+                        <div class="page-header">
+                            <span id="page-chapter-label">Prólogo Navideño</span>
+                            <span id="page-counter">Página 1 de 6</span>
+                        </div>
+                        <div id="page-text-container" class="page-text-container">
+                            <h3 id="page-title"></h3>
+                            <p id="page-body"></p>
+                        </div>
+                        <div class="page-footer">
+                            <span id="page-tap-hint" class="page-tap-hint">Toca para pasar de página ➔</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -125,6 +162,6 @@
         <p>🎄 ¡Feliz Navidad les desea Yadhira's Corporation! 🎁</p>
     </footer>
 
-    <script type="module" src="js/main.js?v=7"></script>
+    <script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>

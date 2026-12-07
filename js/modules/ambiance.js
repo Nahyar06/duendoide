@@ -1,4 +1,4 @@
-export function initAmbiance() {
+export function initAmbiance(onSplashComplete) {
     const YOUTUBE_VIDEO_ID = 'aAkMkVFwAoo';
 
     const snowCanvas = document.getElementById('global-snow');
@@ -12,6 +12,7 @@ export function initAmbiance() {
     const splashMusicBtn = document.getElementById('splash-music-btn');
     const splashSnowBtn = document.getElementById('splash-snow-btn');
     const autoplayHint = document.getElementById('autoplay-hint');
+    const storybookOverlay = document.getElementById('storybook-overlay');
 
     let snowActive = true;
     let snowAnimationId = null;
@@ -75,7 +76,8 @@ export function initAmbiance() {
         snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
 
         const isSplashVisible = !splashScreen.classList.contains('fade-out');
-        const isDark = document.body.classList.contains('dark-mode') || isSplashVisible;
+        const isBookVisible = storybookOverlay && !storybookOverlay.classList.contains('hidden');
+        const isDark = document.body.classList.contains('dark-mode') || isSplashVisible || isBookVisible;
 
         flakes.forEach(f => {
             const color = isDark
@@ -148,6 +150,9 @@ export function initAmbiance() {
         if (elapsed >= SPLASH_DURATION) {
             clearInterval(splashInterval);
             splashScreen.classList.add('fade-out');
+            if (typeof onSplashComplete === 'function') {
+                onSplashComplete();
+            }
         }
     }, 40);
 
