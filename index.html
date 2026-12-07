@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yadhira's Corporation | Edición Navideña</title>
+    <link rel="stylesheet" href="css/main.css?v=7">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <canvas id="global-snow" class="active"></canvas>
+    <div id="yt-music-player" style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; bottom:0; right:0;"></div>
+
+    <div id="splash-screen" class="splash-screen">
+        <div class="christmas-lights top-lights">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="splash-content">
+            <div class="logo-festive-wrapper heartbeat">
+                <span class="santa-hat-badge">🎅</span>
+                <img src="assets/img/logo.png" alt="Yadhira's Corporation" class="splash-logo">
+            </div>
+            <h1 class="splash-title heartbeat">Yadhira's Corporation</h1>
+            <p class="splash-subtitle">🎄 Preparando la magia navideña... <span id="splash-timer">5</span>s 🎁</p>
+            
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div class="splash-controls">
+                <button id="splash-music-btn" class="btn-secondary btn-active">🔇 Desactivar Música</button>
+                <button id="splash-snow-btn" class="btn-secondary btn-active">❄️ Desactivar Nieve</button>
+            </div>
+            <p id="autoplay-hint" class="autoplay-hint"></p>
+        </div>
+    </div>
+
+    <header class="hero">
+        <div class="christmas-lights">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="hero-content">
+            <span class="badge">🎄 Yadhira's Corporation • Especial de Navidad ✨</span>
+            <h1>Las Increíbles Aventuras Navideñas de Yadhira</h1>
+            <p>Un recorrido mágico lleno de espíritu festivo, amistades inolvidables y tardes llenas de arte y alegría junto a toda la familia.</p>
+            <div class="controls">
+                <button id="theme-toggle" class="btn-secondary">🌙 Noche de Paz</button>
+                <button id="snow-toggle" class="btn-secondary btn-active">❄️ Desactivar Nieve</button>
+                <button id="music-toggle" class="btn-secondary btn-active">🔇 Desactivar Música</button>
+                <a href="#galeria" class="btn-primary">🎁 Explorar Álbum ↓</a>
+                <a href="#minijuego" class="btn-game">⛄ Minijuego Navideño</a>
+            </div>
+        </div>
+
+        <div class="candy-cane-border"></div>
+    </header>
+
+    <main id="galeria" class="container">
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">🎄 Todos los Capítulos</button>
+            <button class="filter-btn" data-filter="naturaleza">🦌 Naturaleza & Criaturas</button>
+            <button class="filter-btn" data-filter="fantasia">✨ Multiverso & Amigos</button>
+            <button class="filter-btn" data-filter="arte">🎨 Arte & Cultura</button>
+        </div>
+
+        <section id="timeline" class="timeline"></section>
+    </main>
+
+    <section id="minijuego" class="game-section">
+        <div class="container">
+            <span class="badge">🎅 Desafío del Polo Norte</span>
+            <h2>Batalla de Bolas de Nieve de Yadhira</h2>
+            <p class="game-instructions">Arrastra la bola de nieve hacia atrás para apuntar y suéltala para derribar a los personajes de las plataformas. ¡Tienes <strong>3 lanzamientos</strong>!</p>
+
+            <div class="game-hud">
+                <div class="hud-item">🎯 Puntaje: <span id="game-score">0</span></div>
+                <div class="hud-item">❄️ Bolas de nieve: <span id="game-shots">3</span></div>
+                <button id="restart-game" class="btn-secondary btn-sm">🔄 Reiniciar</button>
+                <button id="fullscreen-game" class="btn-primary btn-sm">⛶ Pantalla Completa</button>
+            </div>
+
+            <div id="game-wrapper" class="canvas-container">
+                <div class="fs-floating-hud">
+                    <span>🎯 <strong id="fs-score">0</strong></span>
+                    <span>❄️ <strong id="fs-shots">3</strong></span>
+                    <button id="fs-restart" class="fs-btn">🔄</button>
+                    <button id="exit-fullscreen-game" class="fs-btn fs-exit">✕ Salir</button>
+                </div>
+
+                <canvas id="snowGameCanvas" width="900" height="450"></canvas>
+                
+                <div id="game-overlay" class="game-overlay hidden">
+                    <div class="overlay-box">
+                        <h3 id="overlay-title">¡Fin de la Ronda!</h3>
+                        <p id="overlay-msg">Puntaje final: 0</p>
+                        <div class="overlay-actions">
+                            <button id="overlay-btn" class="btn-primary">Jugar de Nuevo</button>
+                            <button id="overlay-exit-btn" class="btn-secondary hidden">Salir de Pantalla Completa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="image-modal" class="modal">
+        <span class="close-modal">&times;</span>
+        <div class="modal-content-wrapper">
+            <img id="modal-img" src="" alt="Vista ampliada">
+            <div class="modal-info">
+                <span id="modal-tag" class="tag"></span>
+                <h2 id="modal-title"></h2>
+                <p id="modal-desc"></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>🎄 ¡Feliz Navidad les desea Yadhira's Corporation! 🎁</p>
+    </footer>
+
+    <script type="module" src="js/main.js?v=7"></script>
+</body>
+</html>

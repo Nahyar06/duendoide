@@ -1,0 +1,145 @@
+.splash-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, #7b1fa2 0%, #8e1b1b 38%, #143622 85%, #091c12 100%);
+    color: #ffffff;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+    overflow: hidden;
+}
+
+.splash-screen.fade-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.splash-content {
+    text-align: center;
+    max-width: 450px;
+    width: 100%;
+    position: relative;
+    z-index: 10000;
+    background: rgba(15, 25, 20, 0.45);
+    backdrop-filter: blur(8px);
+    padding: 2.2rem 1.8rem;
+    border-radius: 28px;
+    border: 2px solid rgba(241, 196, 15, 0.45);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.logo-festive-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.santa-hat-badge {
+    position: absolute;
+    top: -18px;
+    right: -14px;
+    font-size: 2.5rem;
+    transform: rotate(18deg);
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+}
+
+.splash-logo {
+    width: 165px;
+    height: 165px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 30px;
+    padding: 10px;
+    border: 4px solid var(--gold-festive);
+    box-shadow: 0 12px 35px rgba(241, 196, 15, 0.35);
+}
+
+.splash-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    margin-bottom: 0.4rem;
+    color: #ffeaa7;
+    text-shadow: 0 4px 12px rgba(192, 57, 43, 0.8);
+}
+
+@keyframes slowHeartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+}
+
+.heartbeat {
+    animation: slowHeartbeat 2.4s ease-in-out infinite;
+}
+
+.splash-subtitle {
+    color: #ffffff;
+    font-size: 1.05rem;
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+}
+
+.progress-container {
+    width: 100%;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 50px;
+    overflow: hidden;
+    margin-bottom: 1.6rem;
+    border: 2px solid var(--gold-festive);
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: repeating-linear-gradient(
+        45deg,
+        #e74c3c,
+        #e74c3c 12px,
+        #27ae60 12px,
+        #27ae60 24px,
+        #f1c40f 24px,
+        #f1c40f 36px
+    );
+    border-radius: 50px;
+    transition: width 0.05s linear;
+}
+
+.splash-controls {
+    display: flex;
+    gap: 0.8rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.autoplay-hint {
+    font-size: 0.85rem;
+    color: #ffeaa7;
+    margin-top: 0.9rem;
+    min-height: 1.2rem;
+    font-weight: 700;
+}
+
+#global-snow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 10001;
+    display: none;
+}
+
+#global-snow.active {
+    display: block;
+}
+
+.btn-secondary.btn-active {
+    background: var(--green-festive);
+    color: #ffffff;
+    border: 2px solid #f1c40f;
+}
