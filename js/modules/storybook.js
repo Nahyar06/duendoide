@@ -1,3 +1,5 @@
+import { saveBookCompleted } from './auth.js';
+
 export function initStorybook() {
     const storybookOverlay = document.getElementById('storybook-overlay');
     const christmasBook = document.getElementById('christmas-book');
@@ -7,6 +9,7 @@ export function initStorybook() {
     const pageTitle = document.getElementById('page-title');
     const pageBody = document.getElementById('page-body');
     const pageTapHint = document.getElementById('page-tap-hint');
+    const reopenBookBtn = document.getElementById('reopen-book-btn');
 
     const storyPages = [
         {
@@ -59,6 +62,13 @@ export function initStorybook() {
         }
     }
 
+    function resetBookState() {
+        isBookOpen = false;
+        currentPage = 0;
+        isTransitioning = false;
+        christmasBook.classList.remove('is-open');
+    }
+
     function handleBookTap() {
         if (isTransitioning) return;
 
@@ -94,17 +104,30 @@ export function initStorybook() {
             }, 300);
         } else {
             isTransitioning = true;
+            saveBookCompleted();
             storybookOverlay.classList.add('hidden');
             document.body.style.overflow = '';
+            setTimeout(resetBookState, 800);
         }
     }
 
     storybookOverlay.addEventListener('click', handleBookTap);
 
+    function openStorybook() {
+        resetBookState();
+        document.body.style.overflow = 'hidden';
+        storybookOverlay.classList.remove('hidden');
+    }
+
+    if (reopenBookBtn) {
+        reopenBookBtn.addEventListener('click', openStorybook);
+    }
+
     return {
-        openStorybook: () => {
-            document.body.style.overflow = 'hidden';
-            storybookOverlay.classList.remove('hidden');
+        openStorybook,
+        closeStorybook: () => {
+            storybookOverlay.classList.add('hidden');
+            document.body.style.overflow = '';
         }
     };
 }

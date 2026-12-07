@@ -1,3 +1,5 @@
+import { saveHighScore } from './auth.js';
+
 export function initGame() {
     const canvas = document.getElementById('snowGameCanvas');
     const ctx = canvas.getContext('2d');
@@ -341,12 +343,13 @@ export function initGame() {
             }
 
             if (ball.restTimer > 45) {
+                ball.restTimer = -9999;
                 checkTurnEnd();
             }
         }
     }
 
-    function checkTurnEnd() {
+    async function checkTurnEnd() {
         const remaining = targets.filter(t => !t.hit).length;
 
         if (remaining === 0) {
@@ -354,7 +357,8 @@ export function initGame() {
             const bonus = shotsLeft * 100;
             score += bonus;
             updateHUD();
-            overlayTitle.textContent = '🎉 ¡Victoria Navideña!';
+            const isRecord = await saveHighScore(score);
+            overlayTitle.textContent = isRecord ? '🏆 ¡Nuevo Récord Navideño!' : '🎉 ¡Victoria Navideña!';
             overlayMsg.textContent = `¡Derribaste a todos! Puntaje total: ${score} pts`;
             overlay.classList.remove('hidden');
             return;
@@ -364,7 +368,8 @@ export function initGame() {
             resetBall();
         } else {
             gameOver = true;
-            overlayTitle.textContent = '❄️ ¡Se acabaron las bolas!';
+            const isRecord = await saveHighScore(score);
+            overlayTitle.textContent = isRecord ? '🏆 ¡Nuevo Récord!' : '❄️ ¡Se acabaron las bolas!';
             overlayMsg.textContent = `Puntaje obtenido: ${score} pts. ¡Inténtalo otra vez!`;
             overlay.classList.remove('hidden');
         }

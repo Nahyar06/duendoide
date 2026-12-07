@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yadhira's Corporation | Edición Navideña</title>
-    <link rel="stylesheet" href="css/main.css?v=8">
+    <link rel="stylesheet" href="css/main.css?v=9">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Lora:ital,wght@0,500;0,700;1,400&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -82,6 +82,19 @@
             <span></span><span></span><span></span><span></span><span></span>
         </div>
 
+        <div class="auth-topbar">
+            <button id="google-login-btn" class="btn-google">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                <span>Guardar progreso con Google</span>
+            </button>
+
+            <div id="user-profile-badge" class="user-profile-badge hidden">
+                <img id="user-avatar" src="assets/img/logo.png" alt="Perfil">
+                <span>Hola, <strong id="user-name">Usuario</strong></span>
+                <button id="google-logout-btn" class="btn-logout" title="Cerrar sesión">Salir</button>
+            </div>
+        </div>
+
         <div class="hero-content">
             <span class="badge">🎄 Yadhira's Corporation • Especial de Navidad ✨</span>
             <h1>Las Increíbles Aventuras Navideñas de Yadhira</h1>
@@ -90,6 +103,7 @@
                 <button id="theme-toggle" class="btn-secondary">🌙 Noche de Paz</button>
                 <button id="snow-toggle" class="btn-secondary btn-active">❄️ Desactivar Nieve</button>
                 <button id="music-toggle" class="btn-secondary btn-active">🔇 Desactivar Música</button>
+                <button id="reopen-book-btn" class="btn-secondary">📖 Leer Cuento</button>
                 <a href="#galeria" class="btn-primary">🎁 Explorar Álbum ↓</a>
                 <a href="#minijuego" class="btn-game">⛄ Minijuego Navideño</a>
             </div>
@@ -117,6 +131,7 @@
 
             <div class="game-hud">
                 <div class="hud-item">🎯 Puntaje: <span id="game-score">0</span></div>
+                <div class="hud-item">🏆 Récord: <span id="best-score">0</span></div>
                 <div class="hud-item">❄️ Bolas de nieve: <span id="game-shots">3</span></div>
                 <button id="restart-game" class="btn-secondary btn-sm">🔄 Reiniciar</button>
                 <button id="fullscreen-game" class="btn-primary btn-sm">⛶ Pantalla Completa</button>
@@ -162,6 +177,6 @@
         <p>🎄 ¡Feliz Navidad les desea Yadhira's Corporation! 🎁</p>
     </footer>
 
-    <script type="module" src="js/main.js?v=8"></script>
+    <script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>
