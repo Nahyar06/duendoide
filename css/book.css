@@ -170,7 +170,7 @@
 }
 
 .page-text-container {
-    my: auto;
+    margin: auto 0;
     padding: 1rem 0;
     transition: opacity 0.35s ease, transform 0.35s ease;
 }
