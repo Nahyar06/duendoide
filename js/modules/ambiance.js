@@ -1,5 +1,5 @@
 export function initAmbiance(onSplashComplete) {
-    const YOUTUBE_VIDEO_ID = 'aAkMkVFwAoo';
+    const YOUTUBE_VIDEO_ID = 'u1-QqVQikvk';
 
     const snowCanvas = document.getElementById('global-snow');
     const snowCtx = snowCanvas.getContext('2d');
