@@ -2,6 +2,8 @@ import { initAuth, getUserProgress } from './modules/auth.js';
 import { initGallery } from './modules/gallery.js';
 import { initAmbiance } from './modules/ambiance.js';
 import { initStorybook } from './modules/storybook.js';
+import { initWorldMap } from './modules/worldMap.js';
+import { initComic } from './modules/comic.js';
 import { initGame } from './modules/game.js';
 
 function initDropdownMenu() {
@@ -38,6 +40,12 @@ function startApp() {
         }
     });
 
+    const comic = initComic();
+
+    const worldMap = initWorldMap((destination) => {
+        comic.openComic(destination.id);
+    });
+
     authController = initAuth({
         onProgressLoaded: (progress) => {
             if (progress.libroLeido) {
@@ -55,7 +63,10 @@ function startApp() {
         }
     });
 
-    initGallery();
+    initGallery(() => {
+        worldMap.openMap();
+    });
+
     initGame();
 }
 

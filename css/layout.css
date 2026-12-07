@@ -220,7 +220,8 @@ body {
 
 .story-card {
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
     background: var(--card-bg);
     border-radius: var(--border-radius);
     overflow: hidden;
@@ -244,19 +245,19 @@ body {
     position: relative;
     overflow: hidden;
     cursor: zoom-in;
-    min-height: 320px;
+    min-height: 340px;
+    height: 100%;
 }
 
 .image-wrapper img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center center;
     display: block;
     transition: transform 0.4s ease;
-}
-
-.image-wrapper:hover img {
-    transform: scale(1.05);
 }
 
 .story-content {
@@ -648,7 +649,25 @@ footer {
         order: 0;
     }
 
+    .image-wrapper {
+        min-height: 280px;
+        height: 280px;
+    }
+
     .story-content {
         padding: 1.8rem;
     }
+}   
+
+.special-book-header {
+    text-align: center;
+    margin-bottom: 2.8rem;
+}
+
+.special-book-header .badge {
+    font-size: 1.15rem;
+    padding: 0.65rem 1.8rem;
+    letter-spacing: 1px;
+    border: 2px solid var(--gold-festive);
+    box-shadow: var(--shadow);
 }

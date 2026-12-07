@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yadhira's Corporation | Edición Navideña</title>
-    <link rel="stylesheet" href="css/main.css?v=10">
+    <link rel="stylesheet" href="css/main.css?v=12">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Lora:ital,wght@0,500;0,700;1,400&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -125,6 +125,86 @@
         </div>
     </div>
 
+    <div id="world-map-overlay" class="world-map-overlay hidden">
+        <div class="world-map-container">
+            <div class="map-topbar">
+                <div class="map-title-group">
+                    <span class="map-badge">🧭 Expedición Global</span>
+                    <h2>Mapa de Aventuras de Yadhi</h2>
+                </div>
+                <button id="close-map-btn" class="map-close-btn" aria-label="Cerrar mapa">&times;</button>
+            </div>
+
+            <p class="map-subtitle">Toca una zona iluminada en el mapa para explorar su historia</p>
+
+            <div class="map-board">
+                <svg class="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <radialGradient id="arcticGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffeaa7" stop-opacity="0.9"/>
+                            <stop offset="60%" stop-color="#f1c40f" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#f1c40f" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+
+                    <path class="continent-shape" d="M120,120 L250,100 L310,160 L270,240 L210,275 L175,235 L130,185 Z" />
+                    <path class="continent-shape" d="M255,295 L325,305 L360,375 L315,460 L275,455 L260,370 Z" />
+                    <path class="continent-shape" d="M445,115 L555,105 L580,175 L515,205 L445,190 Z" />
+                    <path class="continent-shape" d="M455,220 L555,220 L595,310 L545,415 L495,405 L465,305 Z" />
+                    <path class="continent-shape" d="M585,110 L820,105 L865,215 L770,285 L640,260 L585,190 Z" />
+                    <path class="continent-shape" d="M765,335 L860,335 L875,405 L780,415 Z" />
+
+                    <ellipse cx="500" cy="48" rx="180" ry="34" fill="url(#arcticGlow)" class="north-pole-aura" />
+                    <path class="arctic-ice-cap" d="M340,28 Q500,10 660,28 Q620,62 500,66 Q380,62 340,28 Z" />
+
+                    <g id="map-routes-layer" class="map-routes"></g>
+                </svg>
+
+                <div id="map-pins-layer" class="map-pins-layer"></div>
+            </div>
+
+            <div id="map-destination-card" class="map-destination-card hidden">
+                <div class="dest-info">
+                    <span id="dest-status-tag" class="dest-tag">✨ Zona Desbloqueada</span>
+                    <h3 id="dest-title">Polo Norte</h3>
+                    <p id="dest-desc">El punto de partida mágico donde comienza toda la travesía mundial.</p>
+                </div>
+                <button id="enter-destination-btn" class="enter-dest-btn">🚪 Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="comic-overlay" class="comic-overlay hidden">
+        <div class="comic-container">
+            <div class="comic-topbar">
+                <span id="comic-episode-badge" class="comic-badge">🌍 Gira Mundial • Parte 1</span>
+                <span id="comic-page-indicator" class="comic-page-indicator">Viñeta 1 / 5</span>
+                <button id="close-comic-btn" class="comic-close-btn" aria-label="Cerrar cómic">&times;</button>
+            </div>
+
+            <div id="comic-stage" class="comic-stage">
+                <div class="comic-panel-frame">
+                    <img id="comic-panel-img" src="assets/img/comic1.jpg" alt="Viñeta del cómic">
+                    <div id="comic-sfx" class="comic-sfx">¡ZAS!</div>
+                    <div id="comic-speech-bubble" class="comic-speech-bubble">
+                        <strong id="comic-speaker">Yadhi:</strong>
+                        <p id="comic-dialogue"></p>
+                    </div>
+                </div>
+
+                <div class="comic-narration-box">
+                    <h3 id="comic-panel-title"></h3>
+                    <p id="comic-narration-text"></p>
+                </div>
+            </div>
+
+            <div class="comic-controls">
+                <button id="prev-comic-btn" class="btn-secondary">⬅ Anterior</button>
+                <button id="next-comic-btn" class="btn-primary">Siguiente Viñeta ➔</button>
+            </div>
+        </div>
+    </div>
+
     <header class="hero">
         <div class="christmas-lights">
             <span></span><span></span><span></span><span></span><span></span>
@@ -146,11 +226,8 @@
     </header>
 
     <main id="galeria" class="container">
-        <div class="filter-bar">
-            <button class="filter-btn active" data-filter="all">🎄 Todos los Capítulos</button>
-            <button class="filter-btn" data-filter="naturaleza">🦌 Naturaleza & Criaturas</button>
-            <button class="filter-btn" data-filter="fantasia">✨ Multiverso & Amigos</button>
-            <button class="filter-btn" data-filter="arte">🎨 Arte & Cultura</button>
+        <div class="special-book-header">
+            <span class="badge">🎄 LIBRO ESPECIAL DE NAVIDAD 🎁</span>
         </div>
 
         <section id="timeline" class="timeline"></section>
@@ -210,6 +287,6 @@
         <p>🎄 ¡Feliz Navidad les desea Yadhira's Corporation! 🎁</p>
     </footer>
 
-    <script type="module" src="js/main.js?v=10"></script>
+    <script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>

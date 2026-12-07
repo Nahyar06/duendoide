@@ -37,12 +37,12 @@ export const aventuras = [
     },
     {
         id: 5,
-        capitulo: "Capítulo 05",
-        titulo: "El Dúo Dinámico del Metro: Panzón y su Avatar",
+        capitulo: "Capítulo Extra",
+        titulo: "Panzón y su Avatar Viajero",
         categoria: "fantasia",
-        ubicacion: "📍 Línea del Metro",
         imagen: "assets/img/capitulos/foto5.jpg",
-        descripcion: "Las aventuras dimensionales también son cosa de familia. Aquí aparece Carlos, el papá de Yadhira —conocido cariñosamente como 'Panzón'—, compartiendo un viaje en tren hombro con hombro junto a su propio personaje de Roblox, demostrando que nunca se es demasiado grande para explorar nuevos mundos."
+        ubicacion: "Multiverso Familiar",
+        descripcion: "Una parada especial en nuestro recorrido donde Panzón y su inseparable avatar unen fuerzas en una dimensión llena de humor, creatividad y espíritu navideño en familia."
     },
     {
         id: 6,
@@ -52,5 +52,15 @@ export const aventuras = [
         ubicacion: "📍 Polo Norte",
         imagen: "assets/img/capitulos/foto6.jpg",
         descripcion: "Yadhira se abrigó con su mejor atuendo festivo y viajó al mismísimo Polo Norte para celebrar la Navidad de una manera única. Bajo el espectacular baile de las auroras boreales y el cielo estrellado, se reencontró con su gran amigo el hámster gigante, quien esta vez llegó de incógnito navideño y montado sobre un carismático reno para repartir alegría."
+    },
+    {
+        id: 7,
+        capitulo: "Capítulo 07 • Gran Continuación",
+        titulo: "¿Listo para la Vuelta al Mundo con Yadhi?",
+        categoria: "fantasia",
+        imagen: "assets/img/capitulos/foto7.jpg",
+        ubicacion: "Próximo Destino: Todo el Planeta",
+        esComic: true,
+        descripcion: "Si quieres saber más sobre las locas aventuras de Yadhi, prepárate porque la Navidad fue apenas el comienzo. Maletas listas, pasaporte mágico en mano y nuevos aliados inesperados en cada continente: desde las luces de Tokio y la Torre Eiffel hasta los misterios del desierto y las cumbres nevadas. ¡Presiona el botón para abrir el mapa mundial y comenzar el viaje!"
     }
 ];
