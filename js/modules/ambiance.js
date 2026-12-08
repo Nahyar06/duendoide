@@ -1,5 +1,6 @@
 export function initAmbiance(onSplashComplete) {
-    const YOUTUBE_VIDEO_ID = 'u1-QqVQikvk';
+    const CHRISTMAS_VIDEO_ID = 'aAkMkVFwAoo';
+    const KRAMPUS_VIDEO_ID = 'sA28025kZ68';
 
     const snowCanvas = document.getElementById('global-snow');
     const snowCtx = snowCanvas.getContext('2d');
@@ -157,8 +158,11 @@ export function initAmbiance(onSplashComplete) {
     }, 40);
 
     let ytPlayer = null;
+    let krampusPlayer = null;
     let isPlayerReady = false;
+    let isKrampusReady = false;
     let isPlayingMusic = true;
+    let inKrampusMode = false;
 
     const tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';
@@ -183,24 +187,24 @@ export function initAmbiance(onSplashComplete) {
         ytPlayer = new YT.Player('yt-music-player', {
             height: '1',
             width: '1',
-            videoId: YOUTUBE_VIDEO_ID,
+            videoId: CHRISTMAS_VIDEO_ID,
             playerVars: {
                 autoplay: 1,
                 controls: 0,
                 loop: 1,
-                playlist: YOUTUBE_VIDEO_ID,
+                playlist: CHRISTMAS_VIDEO_ID,
                 playsinline: 1
             },
             events: {
                 onReady: () => {
                     isPlayerReady = true;
                     ytPlayer.setVolume(80);
-                    if (isPlayingMusic) {
+                    if (isPlayingMusic && !inKrampusMode) {
                         ytPlayer.playVideo();
                     }
                 },
                 onStateChange: (event) => {
-                    if (event.data === YT.PlayerState.PLAYING) {
+                    if (event.data === YT.PlayerState.PLAYING && !inKrampusMode) {
                         isPlayingMusic = true;
                         autoplayHint.textContent = '';
                         updateMusicUI();
@@ -209,11 +213,33 @@ export function initAmbiance(onSplashComplete) {
             }
         });
 
+        krampusPlayer = new YT.Player('yt-krampus-player', {
+            height: '1',
+            width: '1',
+            videoId: KRAMPUS_VIDEO_ID,
+            playerVars: {
+                autoplay: 0,
+                controls: 0,
+                loop: 1,
+                playlist: KRAMPUS_VIDEO_ID,
+                playsinline: 1
+            },
+            events: {
+                onReady: () => {
+                    isKrampusReady = true;
+                    krampusPlayer.setVolume(85);
+                    if (inKrampusMode && isPlayingMusic) {
+                        krampusPlayer.playVideo();
+                    }
+                }
+            }
+        });
+
         setTimeout(() => {
-            if (isPlayerReady && isPlayingMusic && ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
+            if (isPlayerReady && isPlayingMusic && !inKrampusMode && ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
                 autoplayHint.textContent = 'Toca cualquier parte de la pantalla para activar el sonido';
                 const unlockAudio = () => {
-                    if (isPlayingMusic && isPlayerReady) {
+                    if (isPlayingMusic && isPlayerReady && !inKrampusMode) {
                         ytPlayer.playVideo();
                         autoplayHint.textContent = '';
                     }
@@ -227,19 +253,39 @@ export function initAmbiance(onSplashComplete) {
     };
 
     function toggleMusic() {
-        if (!isPlayerReady || !ytPlayer) return;
-
         isPlayingMusic = !isPlayingMusic;
         if (isPlayingMusic) {
-            ytPlayer.playVideo();
-            autoplayHint.textContent = '';
+            if (inKrampusMode && isKrampusReady) {
+                krampusPlayer.playVideo();
+            } else if (!inKrampusMode && isPlayerReady) {
+                ytPlayer.playVideo();
+            }
         } else {
-            ytPlayer.pauseVideo();
-            autoplayHint.textContent = '';
+            if (isPlayerReady) ytPlayer.pauseVideo();
+            if (isKrampusReady) krampusPlayer.pauseVideo();
         }
+        autoplayHint.textContent = '';
         updateMusicUI();
     }
 
     musicToggle.addEventListener('click', toggleMusic);
     splashMusicBtn.addEventListener('click', toggleMusic);
+
+    return {
+        switchToKrampusMusic: () => {
+            inKrampusMode = true;
+            if (isPlayerReady) ytPlayer.pauseVideo();
+            if (isKrampusReady && isPlayingMusic) {
+                krampusPlayer.seekTo(0);
+                krampusPlayer.playVideo();
+            }
+        },
+        switchToChristmasMusic: () => {
+            inKrampusMode = false;
+            if (isKrampusReady) krampusPlayer.pauseVideo();
+            if (isPlayerReady && isPlayingMusic) {
+                ytPlayer.playVideo();
+            }
+        }
+    };
 }

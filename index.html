@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yadhira's Corporation | Edición Navideña</title>
-    <link rel="stylesheet" href="css/main.css?v=12">
+    <link rel="stylesheet" href="css/main.css?v=14">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Lora:ital,wght@0,500;0,700;1,400&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <canvas id="global-snow" class="active"></canvas>
     <div id="yt-music-player" style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; bottom:0; right:0;"></div>
+    <div id="yt-krampus-player" style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; bottom:0; right:0;"></div>
 
     <div class="nav-dropdown-wrapper">
         <button id="menu-toggle-btn" class="menu-toggle-btn" aria-label="Abrir menú">
@@ -53,7 +54,7 @@
             <button id="close-welcome-modal" class="welcome-close-btn" aria-label="Cerrar">&times;</button>
             <div class="welcome-icon">🎄✨</div>
             <h3>¡Guarda tu Aventura Navideña!</h3>
-            <p>Inicia sesión con tu cuenta de Google para guardar tu avance del cuento y tus récords en el minijuego desde cualquier dispositivo.</p>
+            <p>Inicia sesión con tu cuenta de Google para guardar tu avance del cuento, tus cartas y tus récords desde cualquier dispositivo.</p>
             <button id="modal-google-login-btn" class="btn-google modal-google-btn">
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
                 <span>Continuar con Google</span>
@@ -132,30 +133,65 @@
                     <span class="map-badge">🧭 Expedición Global</span>
                     <h2>Mapa de Aventuras de Yadhi</h2>
                 </div>
-                <button id="close-map-btn" class="map-close-btn" aria-label="Cerrar mapa">&times;</button>
+
+                <div class="map-topbar-actions">
+                    <div id="map-currency-badge" class="map-currency-badge hidden">
+                        ⭐ <strong id="map-coins">0</strong>
+                    </div>
+                    <button id="open-inventory-btn" class="map-action-btn hidden">🃏 Inventario</button>
+                    <button id="open-shop-btn" class="map-action-btn shop-btn hidden">🎁 Tienda</button>
+                    <button id="close-map-btn" class="map-close-btn" aria-label="Cerrar mapa">&times;</button>
+                </div>
             </div>
 
-            <p class="map-subtitle">Toca una zona iluminada en el mapa para explorar su historia</p>
+            <p class="map-subtitle">Selecciona una región iluminada en el mapamundi para continuar el rescate</p>
 
             <div class="map-board">
                 <svg class="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
                     <defs>
+                        <radialGradient id="oceanGrad" cx="50%" cy="40%" r="70%">
+                            <stop offset="0%" stop-color="#1e4e79" />
+                            <stop offset="65%" stop-color="#0f2c4c" />
+                            <stop offset="100%" stop-color="#071729" />
+                        </radialGradient>
+                        <linearGradient id="landGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#3b7a57" />
+                            <stop offset="55%" stop-color="#285943" />
+                            <stop offset="100%" stop-color="#1b3d2f" />
+                        </linearGradient>
                         <radialGradient id="arcticGlow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#ffeaa7" stop-opacity="0.9"/>
-                            <stop offset="60%" stop-color="#f1c40f" stop-opacity="0.35"/>
+                            <stop offset="0%" stop-color="#fff9c4" stop-opacity="0.95"/>
+                            <stop offset="55%" stop-color="#f1c40f" stop-opacity="0.45"/>
                             <stop offset="100%" stop-color="#f1c40f" stop-opacity="0"/>
                         </radialGradient>
                     </defs>
 
-                    <path class="continent-shape" d="M120,120 L250,100 L310,160 L270,240 L210,275 L175,235 L130,185 Z" />
-                    <path class="continent-shape" d="M255,295 L325,305 L360,375 L315,460 L275,455 L260,370 Z" />
-                    <path class="continent-shape" d="M445,115 L555,105 L580,175 L515,205 L445,190 Z" />
-                    <path class="continent-shape" d="M455,220 L555,220 L595,310 L545,415 L495,405 L465,305 Z" />
-                    <path class="continent-shape" d="M585,110 L820,105 L865,215 L770,285 L640,260 L585,190 Z" />
-                    <path class="continent-shape" d="M765,335 L860,335 L875,405 L780,415 Z" />
+                    <rect width="1000" height="500" fill="url(#oceanGrad)" />
 
-                    <ellipse cx="500" cy="48" rx="180" ry="34" fill="url(#arcticGlow)" class="north-pole-aura" />
-                    <path class="arctic-ice-cap" d="M340,28 Q500,10 660,28 Q620,62 500,66 Q380,62 340,28 Z" />
+                    <g class="map-grid-lines">
+                        <line x1="0" y1="125" x2="1000" y2="125" />
+                        <line x1="0" y1="250" x2="1000" y2="250" class="equator-line" />
+                        <line x1="0" y1="375" x2="1000" y2="375" />
+                        <line x1="250" y1="0" x2="250" y2="500" />
+                        <line x1="500" y1="0" x2="500" y2="500" />
+                        <line x1="750" y1="0" x2="750" y2="500" />
+                    </g>
+
+                    <path class="continent-shape" d="M72,115 L118,95 L165,92 L225,85 L278,108 L295,135 L268,162 L285,180 L252,215 L224,235 L208,262 L232,282 L218,292 L185,268 L158,232 L138,195 L118,158 L82,145 Z" />
+                    <path class="continent-shape" d="M292,58 L355,48 L382,78 L345,112 L305,105 Z" />
+                    <path class="continent-shape" d="M242,292 L285,288 L335,318 L358,362 L336,418 L302,468 L282,475 L274,422 L254,365 L238,325 Z" />
+                    <path class="continent-shape" d="M442,155 L455,148 L460,166 L444,168 Z" />
+                    <path class="continent-shape" d="M448,185 L478,165 L505,118 L538,105 L562,122 L548,158 L572,175 L545,198 L518,196 L508,214 L496,212 L494,195 L465,205 L446,198 Z" />
+                    <path class="continent-shape" d="M446,222 L498,216 L542,232 L565,268 L588,288 L568,342 L548,408 L515,422 L496,385 L488,325 L452,302 L434,265 Z" />
+                    <path class="continent-shape" d="M582,368 L594,365 L592,395 L580,392 Z" />
+                    <path class="continent-shape" d="M565,112 L645,96 L745,98 L848,112 L895,132 L855,165 L828,195 L805,235 L765,252 L732,282 L702,265 L678,235 L645,262 L622,225 L582,218 L558,185 Z" />
+                    <path class="continent-shape" d="M832,175 L846,172 L842,205 L826,208 Z" />
+                    <path class="continent-shape" d="M755,288 L818,295 L845,312 L785,314 Z" />
+                    <path class="continent-shape" d="M768,342 L828,332 L868,358 L862,408 L818,418 L774,395 Z" />
+
+                    <ellipse cx="500" cy="36" rx="220" ry="30" fill="url(#arcticGlow)" class="north-pole-aura" />
+                    <path class="arctic-ice-cap" d="M270,22 Q500,6 730,22 Q670,48 500,52 Q330,48 270,22 Z" />
+                    <path class="antarctica-cap" d="M180,488 Q500,474 820,488 L820,500 L180,500 Z" />
 
                     <g id="map-routes-layer" class="map-routes"></g>
                 </svg>
@@ -175,33 +211,90 @@
     </div>
 
     <div id="comic-overlay" class="comic-overlay hidden">
-        <div class="comic-container">
+        <div class="comic-book-wrapper">
             <div class="comic-topbar">
-                <span id="comic-episode-badge" class="comic-badge">🌍 Gira Mundial • Parte 1</span>
-                <span id="comic-page-indicator" class="comic-page-indicator">Viñeta 1 / 5</span>
+                <span id="comic-episode-badge" class="comic-badge">📖 Capítulo 07 • El Secuestro</span>
+                <span id="comic-page-indicator" class="comic-page-indicator">Página 1 de 4</span>
                 <button id="close-comic-btn" class="comic-close-btn" aria-label="Cerrar cómic">&times;</button>
             </div>
 
-            <div id="comic-stage" class="comic-stage">
-                <div class="comic-panel-frame">
-                    <img id="comic-panel-img" src="assets/img/comic1.jpg" alt="Viñeta del cómic">
-                    <div id="comic-sfx" class="comic-sfx">¡ZAS!</div>
-                    <div id="comic-speech-bubble" class="comic-speech-bubble">
-                        <strong id="comic-speaker">Yadhi:</strong>
-                        <p id="comic-dialogue"></p>
-                    </div>
-                </div>
-
-                <div class="comic-narration-box">
-                    <h3 id="comic-panel-title"></h3>
-                    <p id="comic-narration-text"></p>
+            <div class="comic-flip-viewport">
+                <div id="comic-page-sheet" class="comic-page-sheet">
+                    <div id="comic-grid-4" class="comic-grid-4"></div>
                 </div>
             </div>
 
             <div class="comic-controls">
-                <button id="prev-comic-btn" class="btn-secondary">⬅ Anterior</button>
-                <button id="next-comic-btn" class="btn-primary">Siguiente Viñeta ➔</button>
+                <button id="prev-comic-btn" class="btn-secondary">⬅ Página Anterior</button>
+                <button id="next-comic-btn" class="btn-primary">Pasar Página ➔</button>
             </div>
+        </div>
+    </div>
+
+    <div id="duel-overlay" class="duel-overlay hidden">
+        <div id="duel-tutorial-modal" class="duel-tutorial-modal hidden">
+            <div class="tutorial-card">
+                <span class="badge">⚔️ Guía Rápida de Duelo</span>
+                <h3 id="tut-step-title">1. Puntos de Vida (LP)</h3>
+                <p id="tut-step-desc">Tú (Yadhi) comienzas con 4000 LP y el guardián de Krampus con 3000 LP. Reduce los LP del rival a 0 para rescatar la pista.</p>
+                <div class="tutorial-dots" id="tut-dots"></div>
+                <div class="tutorial-actions">
+                    <button id="tut-skip-btn" class="btn-secondary btn-sm">Saltar</button>
+                    <button id="tut-next-btn" class="btn-primary btn-sm">Siguiente ➔</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="duel-arena">
+            <div class="duel-header">
+                <div class="duelist-hud enemy-hud">
+                    <span class="duelist-name" id="enemy-name">🎭 Cascanueces Maldito</span>
+                    <div class="lp-bar-wrap">
+                        <div id="enemy-lp-bar" class="lp-bar enemy-bar" style="width: 100%;"></div>
+                    </div>
+                    <span class="lp-text">LP: <strong id="enemy-lp">3000</strong></span>
+                </div>
+
+                <div class="duel-turn-badge" id="duel-turn-label">Tu Turno</div>
+
+                <div class="duelist-hud player-hud">
+                    <span class="duelist-name">✨ Yadhi</span>
+                    <div class="lp-bar-wrap">
+                        <div id="player-lp-bar" class="lp-bar player-bar" style="width: 100%;"></div>
+                    </div>
+                    <span class="lp-text">LP: <strong id="player-lp">4000</strong></span>
+                </div>
+            </div>
+
+            <div class="duel-field">
+                <div class="field-row enemy-row" id="enemy-field-slots"></div>
+                <div class="duel-log-banner" id="duel-log">¡Invoca una criatura de tu mano para comenzar!</div>
+                <div class="field-row player-row" id="player-field-slots"></div>
+            </div>
+
+            <div class="duel-bottom">
+                <div class="player-hand" id="player-hand"></div>
+                <div class="duel-actions">
+                    <button id="end-turn-btn" class="btn-primary">⚔️ Atacar y Terminar Turno</button>
+                    <button id="surrender-duel-btn" class="btn-secondary btn-sm">🏳️ Salir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="inventory-overlay" class="inventory-overlay hidden">
+        <div class="inventory-container">
+            <div class="inv-topbar">
+                <h2 id="inv-modal-title">🃏 Mi Mazo e Inventario</h2>
+                <div class="inv-tabs">
+                    <button id="tab-deck-btn" class="inv-tab active">Mazo Activo (<span id="deck-count">15</span>/15)</button>
+                    <button id="tab-collection-btn" class="inv-tab">Colección (<span id="col-count">15</span>/30)</button>
+                    <button id="tab-shop-btn" class="inv-tab">🎁 Sobres (⭐ <span id="inv-coins">0</span>)</button>
+                </div>
+                <button id="close-inventory-btn" class="map-close-btn">&times;</button>
+            </div>
+
+            <div id="inv-content-area" class="inv-content-area"></div>
         </div>
     </div>
 
@@ -287,6 +380,6 @@
         <p>🎄 ¡Feliz Navidad les desea Yadhira's Corporation! 🎁</p>
     </footer>
 
-    <script type="module" src="js/main.js?v=12"></script>
+    <script type="module" src="js/main.js?v=14"></script>
 </body>
 </html>

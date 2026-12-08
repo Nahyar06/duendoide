@@ -1,7 +1,7 @@
 .world-map-overlay {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at center, #102a43 0%, #06111c 100%);
+    background: radial-gradient(circle at center, #0d2137 0%, #040b14 100%);
     z-index: 11500;
     display: flex;
     align-items: center;
@@ -19,12 +19,12 @@
 
 .world-map-container {
     width: 100%;
-    max-width: 960px;
-    background: #0f2537;
+    max-width: 980px;
+    background: #0b1d30;
     border: 3px solid #f1c40f;
     border-radius: 22px;
     padding: 1.35rem;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(241, 196, 15, 0.2);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(241, 196, 15, 0.22);
     color: #ffffff;
     display: flex;
     flex-direction: column;
@@ -36,6 +36,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+    flex-wrap: wrap;
 }
 
 .map-title-group {
@@ -43,6 +44,47 @@
     align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
+}
+
+.map-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.map-currency-badge {
+    background: rgba(241, 196, 15, 0.16);
+    border: 1.5px solid #f1c40f;
+    color: #ffeaa7;
+    padding: 0.4rem 0.85rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+}
+
+.map-action-btn {
+    background: #1e3799;
+    color: #ffffff;
+    border: 2px solid #74b9ff;
+    padding: 0.45rem 0.95rem;
+    border-radius: 50px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.map-action-btn.shop-btn {
+    background: #b71540;
+    border-color: #f8a5c2;
+}
+
+.map-action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.map-topbar-actions .hidden {
+    display: none;
 }
 
 .map-badge {
@@ -89,12 +131,11 @@
     position: relative;
     width: 100%;
     aspect-ratio: 2 / 1;
-    min-height: 270px;
-    background: radial-gradient(circle at 50% 20%, #1d4e75 0%, #0b2239 100%);
+    min-height: 280px;
     border-radius: 16px;
-    border: 2px solid rgba(116, 185, 255, 0.35);
+    border: 2.5px solid rgba(116, 185, 255, 0.45);
     overflow: hidden;
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+    box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.65);
 }
 
 .world-svg {
@@ -103,18 +144,35 @@
     display: block;
 }
 
+.map-grid-lines line {
+    stroke: rgba(116, 185, 255, 0.12);
+    stroke-width: 1;
+    stroke-dasharray: 4 6;
+}
+
+.map-grid-lines .equator-line {
+    stroke: rgba(241, 196, 15, 0.22);
+    stroke-dasharray: none;
+}
+
 .continent-shape {
-    fill: #245b43;
-    stroke: #48a878;
-    stroke-width: 2;
-    opacity: 0.9;
+    fill: url(#landGrad);
+    stroke: #6ab04c;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
 }
 
 .arctic-ice-cap {
-    fill: #eaf6ff;
+    fill: #f0f8ff;
     stroke: #ffffff;
-    stroke-width: 2.5;
-    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.85));
+    stroke-width: 2;
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.9));
+}
+
+.antarctica-cap {
+    fill: #dceef8;
+    opacity: 0.85;
 }
 
 .north-pole-aura {
@@ -123,13 +181,13 @@
 
 @keyframes arcticPulse {
     0%, 100% { opacity: 0.65; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.06); }
+    50% { opacity: 1; transform: scale(1.05); }
 }
 
 .map-route-line {
-    stroke: rgba(255, 255, 255, 0.32);
-    stroke-width: 2.5;
-    stroke-dasharray: 7 7;
+    stroke: rgba(255, 234, 167, 0.45);
+    stroke-width: 2.2;
+    stroke-dasharray: 6 6;
     fill: none;
 }
 
@@ -157,23 +215,29 @@
 }
 
 .pin-circle {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     border: 3px solid #ffffff;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
 }
 
 .map-pin.unlocked .pin-circle {
     background: radial-gradient(circle, #ffeaa7 0%, #f1c40f 100%);
     color: #1e272e;
-    border-color: #ffffff;
     box-shadow: 0 0 0 6px rgba(241, 196, 15, 0.35), 0 0 24px #f1c40f;
     animation: beaconGlow 1.8s infinite;
+}
+
+.map-pin.completed .pin-circle {
+    background: radial-gradient(circle, #55efc4 0%, #00b894 100%);
+    color: #ffffff;
+    animation: none;
+    box-shadow: 0 0 14px rgba(0, 184, 148, 0.7);
 }
 
 .map-pin.selected .pin-circle {
@@ -185,21 +249,21 @@
     background: #2f3640;
     color: #dcdde1;
     border-color: #7f8fa6;
-    opacity: 0.85;
+    opacity: 0.88;
 }
 
 @keyframes beaconGlow {
     0%, 100% { box-shadow: 0 0 0 4px rgba(241, 196, 15, 0.35), 0 0 18px #f1c40f; }
-    50% { box-shadow: 0 0 0 12px rgba(241, 196, 15, 0.1), 0 0 30px #ffeaa7; }
+    50% { box-shadow: 0 0 0 12px rgba(241, 196, 15, 0.12), 0 0 30px #ffeaa7; }
 }
 
 .pin-label {
-    background: rgba(15, 37, 55, 0.92);
+    background: rgba(11, 29, 48, 0.92);
     color: #ffffff;
-    padding: 0.18rem 0.6rem;
+    padding: 0.16rem 0.58rem;
     border-radius: 12px;
     font-family: 'Nunito', sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     border: 1px solid rgba(255, 255, 255, 0.25);
     white-space: nowrap;
@@ -291,12 +355,12 @@
     }
 
     .pin-circle {
-        width: 36px;
-        height: 36px;
-        font-size: 1rem;
+        width: 34px;
+        height: 34px;
+        font-size: 0.95rem;
     }
 
     .pin-label {
-        font-size: 0.7rem;
+        font-size: 0.68rem;
     }
 }

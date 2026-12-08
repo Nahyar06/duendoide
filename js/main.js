@@ -4,6 +4,7 @@ import { initAmbiance } from './modules/ambiance.js';
 import { initStorybook } from './modules/storybook.js';
 import { initWorldMap } from './modules/worldMap.js';
 import { initComic } from './modules/comic.js';
+import { initDuelAndInventory } from './modules/duelAndInventory.js';
 import { initGame } from './modules/game.js';
 
 function initDropdownMenu() {
@@ -35,26 +36,10 @@ function startApp() {
     let authController = null;
 
     const storybook = initStorybook(() => {
-        if (authController) {
-            authController.promptLoginIfNeeded();
-        }
+        if (authController) authController.promptLoginIfNeeded();
     });
 
-    const comic = initComic();
-
-    const worldMap = initWorldMap((destination) => {
-        comic.openComic(destination.id);
-    });
-
-    authController = initAuth({
-        onProgressLoaded: (progress) => {
-            if (progress.libroLeido) {
-                storybook.closeStorybook();
-            }
-        }
-    });
-
-    initAmbiance(() => {
+    const ambiance = initAmbiance(() => {
         const progress = getUserProgress();
         if (!progress.libroLeido) {
             storybook.openStorybook();
@@ -63,10 +48,37 @@ function startApp() {
         }
     });
 
-    initGallery(() => {
-        worldMap.openMap();
+    const duelSystem = initDuelAndInventory({
+        onDuelWon: (state) => {
+            ambiance.switchToChristmasMusic();
+            worldMap.unlockPostBattleFeatures('polo-norte', state.coins);
+            worldMap.openMap();
+        },
+        onDuelClosed: () => {
+            ambiance.switchToChristmasMusic();
+            worldMap.openMap();
+        }
     });
 
+    const comic = initComic({
+        onEnterComic: () => ambiance.switchToKrampusMusic(),
+        onExitComic: () => ambiance.switchToChristmasMusic(),
+        onComicFinished: () => duelSystem.startDuel()
+    });
+
+    const worldMap = initWorldMap({
+        onEnterDestination: () => comic.openComic(),
+        onOpenInventory: () => duelSystem.openInventory('deck'),
+        onOpenShop: () => duelSystem.openInventory('shop')
+    });
+
+    authController = initAuth({
+        onProgressLoaded: (progress) => {
+            if (progress.libroLeido) storybook.closeStorybook();
+        }
+    });
+
+    initGallery(() => worldMap.openMap());
     initGame();
 }
 

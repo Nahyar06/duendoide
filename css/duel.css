@@ -1,0 +1,377 @@
+.duel-overlay,
+.inventory-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #19162b 0%, #07060d 100%);
+    z-index: 13000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+    color: #ffffff;
+}
+
+.duel-overlay.hidden,
+.inventory-overlay.hidden {
+    display: none;
+}
+
+.duel-tutorial-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 12, 0.88);
+    z-index: 13500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.duel-tutorial-modal.hidden {
+    display: none;
+}
+
+.tutorial-card {
+    background: #1f1b36;
+    border: 3px solid #f1c40f;
+    border-radius: 20px;
+    max-width: 430px;
+    width: 100%;
+    padding: 1.8rem;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.tutorial-card h3 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.45rem;
+    color: #ffeaa7;
+    margin-bottom: 0.7rem;
+}
+
+.tutorial-card p {
+    color: #dcdde1;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+}
+
+.tutorial-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-bottom: 1.2rem;
+}
+
+.tut-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #576574;
+}
+
+.tut-dot.active {
+    background: #f1c40f;
+    transform: scale(1.2);
+}
+
+.tutorial-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+}
+
+.duel-arena {
+    width: 100%;
+    max-width: 960px;
+    background: #131122;
+    border: 3px solid #f1c40f;
+    border-radius: 20px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.duel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.duelist-hud {
+    flex: 1;
+    min-width: 210px;
+    background: #1e1b34;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+}
+
+.duelist-name {
+    display: block;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+}
+
+.lp-bar-wrap {
+    width: 100%;
+    height: 10px;
+    background: #2f3542;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+}
+
+.lp-bar {
+    height: 100%;
+    transition: width 0.35s ease;
+}
+
+.player-bar {
+    background: linear-gradient(90deg, #2ecc71, #00b894);
+}
+
+.enemy-bar {
+    background: linear-gradient(90deg, #ff4757, #c0392b);
+}
+
+.duel-turn-badge {
+    background: #f1c40f;
+    color: #1e272e;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+}
+
+.duel-field {
+    background: radial-gradient(circle, #221f3b 0%, #121024 100%);
+    border: 2px solid rgba(241, 196, 15, 0.3);
+    border-radius: 14px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.7rem;
+    min-height: 125px;
+}
+
+.field-slot {
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem;
+}
+
+.duel-log-banner {
+    text-align: center;
+    background: rgba(241, 196, 15, 0.14);
+    border: 1px solid rgba(241, 196, 15, 0.45);
+    color: #ffeaa7;
+    padding: 0.45rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.duel-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.player-hand {
+    display: flex;
+    gap: 0.65rem;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+}
+
+.tcg-card {
+    min-width: 135px;
+    max-width: 150px;
+    background: #23203d;
+    border: 2.5px solid #95a5a6;
+    border-radius: 12px;
+    padding: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.3rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tcg-card:hover {
+    transform: translateY(-5px);
+}
+
+.tcg-card.rarity-especial { border-color: #2ecc71; }
+.tcg-card.rarity-rara { border-color: #3498db; }
+.tcg-card.rarity-epica { border-color: #9b59b6; }
+.tcg-card.rarity-legendaria {
+    border-color: #f1c40f;
+    box-shadow: 0 0 14px rgba(241, 196, 15, 0.45);
+}
+
+.tcg-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.tcg-card-art {
+    font-size: 2rem;
+    text-align: center;
+    padding: 0.35rem 0;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+}
+
+.tcg-card-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.85rem;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.tcg-card-ability {
+    font-size: 0.72rem;
+    color: #bdc3c7;
+    line-height: 1.25;
+}
+
+.tcg-card-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #ffeaa7;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 0.25rem;
+}
+
+.duel-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.inventory-container {
+    width: 100%;
+    max-width: 960px;
+    max-height: 90vh;
+    background: #131122;
+    border: 3px solid #f1c40f;
+    border-radius: 20px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow: hidden;
+}
+
+.inv-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.inv-topbar h2 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.4rem;
+    margin: 0;
+}
+
+.inv-tabs {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.inv-tab {
+    background: #23203d;
+    color: #dcdde1;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    padding: 0.45rem 0.9rem;
+    border-radius: 50px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.inv-tab.active {
+    background: #f1c40f;
+    color: #1e272e;
+    border-color: #ffffff;
+}
+
+.inv-content-area {
+    overflow-y: auto;
+    padding-right: 0.3rem;
+}
+
+.cards-grid-inv {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 0.85rem;
+}
+
+.cards-grid-inv .tcg-card {
+    max-width: none;
+}
+
+.tcg-card.locked-card {
+    opacity: 0.45;
+    filter: grayscale(1);
+    cursor: default;
+}
+
+.shop-panel {
+    text-align: center;
+    padding: 1.5rem 1rem;
+}
+
+.pack-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    background: linear-gradient(145deg, #2c2255, #1b1438);
+    border: 3px solid #f1c40f;
+    border-radius: 20px;
+    padding: 1.8rem;
+    max-width: 340px;
+    box-shadow: 0 15px 35px rgba(241, 196, 15, 0.25);
+}
+
+.pack-icon {
+    font-size: 3.6rem;
+}
+
+.pack-rewards-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-top: 1.4rem;
+}
