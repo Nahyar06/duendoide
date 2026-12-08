@@ -1,3 +1,4 @@
+// js/modules/comic.js
 export function initComic({ onEnterComic, onExitComic, onComicFinished } = {}) {
     const comicOverlay = document.getElementById('comic-overlay');
     const closeComicBtn = document.getElementById('close-comic-btn');
@@ -17,8 +18,40 @@ export function initComic({ onEnterComic, onExitComic, onComicFinished } = {}) {
 
     let currentPage = 0;
     let isFlipping = false;
+    let zoomBtn = document.getElementById('comic-zoom-btn');
+
+    // Agrega el botón de Zoom en la barra superior del cómic
+    const topbar = comicOverlay?.querySelector('.comic-topbar');
+    if (topbar && closeComicBtn && !zoomBtn) {
+        zoomBtn = document.createElement('button');
+        zoomBtn.id = 'comic-zoom-btn';
+        zoomBtn.type = 'button';
+        zoomBtn.className = 'comic-zoom-btn';
+        zoomBtn.textContent = '🔍 Acercar';
+
+        zoomBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleZoom();
+        });
+
+        topbar.insertBefore(zoomBtn, closeComicBtn);
+    }
+
+    function resetZoom() {
+        if (pageSheet) pageSheet.classList.remove('is-zoomed');
+        if (zoomBtn) zoomBtn.textContent = '🔍 Acercar';
+    }
+
+    function toggleZoom() {
+        if (!pageSheet) return;
+        const zoomed = pageSheet.classList.toggle('is-zoomed');
+        if (zoomBtn) zoomBtn.textContent = zoomed ? '🔎 Alejar' : '🔍 Acercar';
+        const viewport = comicOverlay?.querySelector('.comic-flip-viewport');
+        if (viewport) viewport.scrollTop = 0;
+    }
 
     function renderPage(index) {
+        resetZoom();
         if (episodeBadge) episodeBadge.textContent = '📖 Capítulo 07 • Polo Norte';
         if (pageIndicator) pageIndicator.textContent = `Página ${index + 1} de ${comicPages.length}`;
         if (fullImage) fullImage.src = comicPages[index];
@@ -51,6 +84,12 @@ export function initComic({ onEnterComic, onExitComic, onComicFinished } = {}) {
     }
 
     function advanceComic() {
+        // Si está con zoom activo, un clic vuelve al tamaño normal para no pasar página por error
+        if (pageSheet?.classList.contains('is-zoomed')) {
+            resetZoom();
+            return;
+        }
+
         if (currentPage < comicPages.length - 1) {
             flipToPage(currentPage + 1, 'next');
         } else {
@@ -68,6 +107,7 @@ export function initComic({ onEnterComic, onExitComic, onComicFinished } = {}) {
     }
 
     function closeComic(restoreMusic = true) {
+        resetZoom();
         if (comicOverlay) comicOverlay.classList.add('hidden');
         document.body.style.overflow = '';
         if (restoreMusic && typeof onExitComic === 'function') onExitComic();
