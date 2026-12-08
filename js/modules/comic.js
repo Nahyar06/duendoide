@@ -10,9 +10,9 @@ export function initComic({ onEnterComic, onExitComic, onComicFinished }) {
     const nextBtn = document.getElementById('next-comic-btn');
 
     const comicPages = [
-        "assets/img/cap7_p1.jpg",
-        "assets/img/cap7_p2.jpg",
-        "assets/img/cap7_p3.jpg"
+        "assets/img/books/libro1/cap07/cap7_p1.jpg",
+        "assets/img/books/libro1/cap07/cap7_p2.jpg",
+        "assets/img/books/libro1/cap07/cap7_p3.jpg"
     ];
 
     let currentPage = 0;

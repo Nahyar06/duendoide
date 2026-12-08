@@ -375,3 +375,20 @@
     flex-wrap: wrap;
     margin-top: 1.4rem;
 }
+
+.tcg-card-art.has-img {
+    padding: 0;
+    height: 92px;
+    background: #ffffff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tcg-card-art.has-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}

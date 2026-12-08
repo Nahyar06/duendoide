@@ -91,10 +91,15 @@ export function initDuelAndInventory({ onDuelWon, onDuelClosed }) {
         const stats = card.type === 'criatura'
             ? `<span>⚔️ ${card.atk + atkBonus}</span><span>🛡️ ${card.def}</span>`
             : `<span>✨ ${card.type.toUpperCase()}</span>`;
+
+        const artHTML = card.image
+            ? `<div class="tcg-card-art has-img"><img src="${card.image}" alt="${card.name}" onerror="this.parentElement.innerHTML='${card.icon}'"></div>`
+            : `<div class="tcg-card-art">${card.icon}</div>`;
+
         return `
             <div class="tcg-card rarity-${card.rarity}">
                 <div class="tcg-card-header"><span>${card.rarity.toUpperCase()}</span></div>
-                <div class="tcg-card-art">${card.icon}</div>
+                ${artHTML}
                 <div class="tcg-card-title">${card.name}</div>
                 <div class="tcg-card-ability">${card.ability}</div>
                 <div class="tcg-card-stats">${stats}</div>
