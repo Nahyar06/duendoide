@@ -88,7 +88,7 @@ export function initAuth(callbacks = {}) {
         if (user) {
             loginBtn.classList.add('hidden');
             userBadge.classList.remove('hidden');
-            userAvatar.src = user.photoURL || 'assets/img/logo.png';
+            userAvatar.src = user.photoURL || 'assets/img/ui/logo.png';
             userName.textContent = user.displayName ? user.displayName.split(' ')[0] : 'Usuario';
             hideWelcomeModal();
             await loadUserProgress(user);
