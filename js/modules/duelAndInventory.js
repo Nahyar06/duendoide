@@ -1,339 +1,605 @@
+// js/modules/duelAndInventory.js
 import { ALL_CARDS, INITIAL_DECK_IDS, rollPackCards } from '../data/cards.js';
 
-export function initDuelAndInventory({ onDuelWon, onDuelClosed }) {
-    const duelOverlay = document.getElementById('duel-overlay');
-    const tutModal = document.getElementById('duel-tutorial-modal');
-    const tutTitle = document.getElementById('tut-step-title');
-    const tutDesc = document.getElementById('tut-step-desc');
-    const tutDots = document.getElementById('tut-dots');
-    const tutNextBtn = document.getElementById('tut-next-btn');
-    const tutSkipBtn = document.getElementById('tut-skip-btn');
+const STORAGE_KEY = 'duendoide_tcg_save_v2';
+const MAX_FIELD_SLOTS = 4;
 
-    const enemyLpEl = document.getElementById('enemy-lp');
-    const playerLpEl = document.getElementById('player-lp');
-    const enemyLpBar = document.getElementById('enemy-lp-bar');
-    const playerLpBar = document.getElementById('player-lp-bar');
-    const duelLog = document.getElementById('duel-log');
-    const enemySlotsEl = document.getElementById('enemy-field-slots');
-    const playerSlotsEl = document.getElementById('player-field-slots');
-    const handEl = document.getElementById('player-hand');
-    const endTurnBtn = document.getElementById('end-turn-btn');
-    const surrenderBtn = document.getElementById('surrender-duel-btn');
+let playerState = loadPlayerState();
+let duelState = null;
+let callbacks = { onDuelWon: null, onDuelClosed: null };
 
-    const invOverlay = document.getElementById('inventory-overlay');
-    const closeInvBtn = document.getElementById('close-inventory-btn');
-    const invContent = document.getElementById('inv-content-area');
-    const tabDeckBtn = document.getElementById('tab-deck-btn');
-    const tabColBtn = document.getElementById('tab-collection-btn');
-    const tabShopBtn = document.getElementById('tab-shop-btn');
+function loadPlayerState() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.ownedIds) && Array.isArray(saved.deckIds)) {
+            return saved;
+        }
+    } catch (_) {}
+
+    return {
+        coins: 250,
+        ownedIds: [...INITIAL_DECK_IDS],
+        deckIds: [...INITIAL_DECK_IDS],
+        tutorialSeen: false
+    };
+}
+
+function savePlayerState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(playerState));
+    updateCountersUI();
+}
+
+function updateCountersUI() {
     const deckCountEl = document.getElementById('deck-count');
     const colCountEl = document.getElementById('col-count');
     const invCoinsEl = document.getElementById('inv-coins');
+    const mapCoinsEl = document.getElementById('map-coins');
 
-    let state = {
-        tutorialSeen: localStorage.getItem('yadhiDuelTutSeen') === 'true',
-        coins: 150,
-        ownedIds: [...INITIAL_DECK_IDS],
-        deckIds: [...INITIAL_DECK_IDS],
-        cap7Won: false
-    };
+    const uniqueOwned = [...new Set(playerState.ownedIds)].length;
+    if (deckCountEl) deckCountEl.textContent = playerState.deckIds.length;
+    if (colCountEl) colCountEl.textContent = uniqueOwned;
+    if (invCoinsEl) invCoinsEl.textContent = playerState.coins;
+    if (mapCoinsEl) mapCoinsEl.textContent = playerState.coins;
+}
 
-    const tutorialSteps = [
-        { title: "1. Puntos de Vida (LP)", desc: "Tú (Yadhi) empiezas con 4000 LP y el rival con 3000 LP. Reduce los LP del enemigo a 0 para ganar." },
-        { title: "2. Invocar Cartas", desc: "Toca una carta de tu mano para invocarla al campo (1 criatura por turno) o activar cartas Mágicas de curación y ataque." },
-        { title: "3. Batalla y Turnos", desc: "Pulsa 'Atacar y Terminar Turno' para que tus criaturas golpeen al rival. Al ganar, desbloquearás el Inventario y la Tienda de Sobres en el mapa." }
-    ];
+export function initDuelAndInventory({ onDuelWon, onDuelClosed } = {}) {
+    callbacks.onDuelWon = onDuelWon || null;
+    callbacks.onDuelClosed = onDuelClosed || null;
 
-    let tutStep = 0;
+    updateCountersUI();
 
-    function showTutorialIfFirstTime() {
-        if (state.tutorialSeen) return;
-        tutStep = 0;
-        renderTutorialStep();
-        tutModal.classList.remove('hidden');
-    }
+    const closeInvBtn = document.getElementById('close-inventory-btn');
+    const tabDeckBtn = document.getElementById('tab-deck-btn');
+    const tabColBtn = document.getElementById('tab-collection-btn');
+    const tabShopBtn = document.getElementById('tab-shop-btn');
 
-    function renderTutorialStep() {
-        const s = tutorialSteps[tutStep];
-        tutTitle.textContent = s.title;
-        tutDesc.textContent = s.desc;
-        tutDots.innerHTML = tutorialSteps.map((_, idx) => `<span class="tut-dot ${idx === tutStep ? 'active' : ''}"></span>`).join('');
-        tutNextBtn.textContent = tutStep === tutorialSteps.length - 1 ? "¡A Jugar! ⚔️" : "Siguiente ➔";
-    }
+    const endTurnBtn = document.getElementById('end-turn-btn');
+    const surrenderBtn = document.getElementById('surrender-duel-btn');
 
-    tutNextBtn.addEventListener('click', () => {
-        if (tutStep < tutorialSteps.length - 1) {
-            tutStep++;
-            renderTutorialStep();
-        } else {
-            state.tutorialSeen = true;
-            localStorage.setItem('yadhiDuelTutSeen', 'true');
-            tutModal.classList.add('hidden');
-        }
-    });
+    if (closeInvBtn) closeInvBtn.addEventListener('click', closeInventory);
+    if (tabDeckBtn) tabDeckBtn.addEventListener('click', () => openInventory('deck'));
+    if (tabColBtn) tabColBtn.addEventListener('click', () => openInventory('collection'));
+    if (tabShopBtn) tabShopBtn.addEventListener('click', () => openInventory('shop'));
 
-    tutSkipBtn.addEventListener('click', () => {
-        state.tutorialSeen = true;
-        localStorage.setItem('yadhiDuelTutSeen', 'true');
-        tutModal.classList.add('hidden');
-    });
+    if (endTurnBtn) endTurnBtn.addEventListener('click', executeBattleAndEnemyTurn);
+    if (surrenderBtn) surrenderBtn.addEventListener('click', closeDuelModal);
 
-    let playerLP = 4000;
-    let enemyLP = 3000;
-    let playerField = [null, null, null];
-    let enemyField = [null, null, null];
-    let hand = [];
-    let deckPool = [];
-    let summonedThisTurn = false;
-    let atkBonus = 0;
-
-    function createCardHTML(card) {
-        const stats = card.type === 'criatura'
-            ? `<span>⚔️ ${card.atk + atkBonus}</span><span>🛡️ ${card.def}</span>`
-            : `<span>✨ ${card.type.toUpperCase()}</span>`;
-
-        const artHTML = card.image
-            ? `<div class="tcg-card-art has-img"><img src="${card.image}" alt="${card.name}" onerror="this.parentElement.innerHTML='${card.icon}'"></div>`
-            : `<div class="tcg-card-art">${card.icon}</div>`;
-
-        return `
-            <div class="tcg-card rarity-${card.rarity}">
-                <div class="tcg-card-header"><span>${card.rarity.toUpperCase()}</span></div>
-                ${artHTML}
-                <div class="tcg-card-title">${card.name}</div>
-                <div class="tcg-card-ability">${card.ability}</div>
-                <div class="tcg-card-stats">${stats}</div>
-            </div>
-        `;
-    }
-
-    function renderDuelBoard() {
-        playerLpEl.textContent = Math.max(0, playerLP);
-        enemyLpEl.textContent = Math.max(0, enemyLP);
-        playerLpBar.style.width = `${Math.max(0, (playerLP / 4000) * 100)}%`;
-        enemyLpBar.style.width = `${Math.max(0, (enemyLP / 3000) * 100)}%`;
-
-        enemySlotsEl.innerHTML = enemyField.map(c => `<div class="field-slot">${c ? createCardHTML(c) : 'Zona Rival'}</div>`).join('');
-        playerSlotsEl.innerHTML = playerField.map(c => `<div class="field-slot">${c ? createCardHTML(c) : 'Tu Zona'}</div>`).join('');
-
-        handEl.innerHTML = '';
-        hand.forEach((card, idx) => {
-            const div = document.createElement('div');
-            div.innerHTML = createCardHTML(card);
-            const cardNode = div.firstElementChild;
-            cardNode.addEventListener('click', () => playCardFromHand(idx));
-            handEl.appendChild(cardNode);
-        });
-    }
-
-    function playCardFromHand(index) {
-        const card = hand[index];
-        if (!card) return;
-
-        if (card.type === 'criatura') {
-            if (summonedThisTurn) {
-                duelLog.textContent = "Solo puedes invocar 1 criatura por turno. ¡Pulsa Atacar!";
-                return;
-            }
-            const emptyIdx = playerField.findIndex(s => s === null);
-            if (emptyIdx === -1) {
-                duelLog.textContent = "Tu campo está lleno (máximo 3 criaturas).";
-                return;
-            }
-            playerField[emptyIdx] = { ...card };
-            summonedThisTurn = true;
-            hand.splice(index, 1);
-            duelLog.textContent = `¡Invocaste a ${card.name} (${card.atk} ATK)!`;
-        } else {
-            if (card.ability.includes('+600 LP')) playerLP = Math.min(4000, playerLP + 600);
-            if (card.ability.includes('+800 LP')) playerLP = Math.min(4000, playerLP + 800);
-            if (card.ability.includes('+300 ATK')) atkBonus += 300;
-            if (card.ability.includes('400 de daño')) enemyLP -= 400;
-            hand.splice(index, 1);
-            duelLog.textContent = `¡Activaste ${card.name}: ${card.ability}!`;
-        }
-        renderDuelBoard();
-        checkDuelWinner();
-    }
-
-    function enemyTurn() {
-        const emptyEnemy = enemyField.findIndex(s => s === null);
-        if (emptyEnemy !== -1) {
-            const enemyMonsters = [
-                { name: "Soldado de Hojalata", rarity: "comun", type: "criatura", icon: "💂", atk: 1200, def: 1000, ability: "Guardia de Krampus." },
-                { name: "Duende Sombrío", rarity: "especial", type: "criatura", icon: "👺", atk: 1500, def: 1100, ability: "Sombra helada." }
-            ];
-            enemyField[emptyEnemy] = enemyMonsters[Math.floor(Math.random() * enemyMonsters.length)];
-        }
-
-        let enemyDamage = 0;
-        enemyField.forEach(em => {
-            if (!em) return;
-            const targetIdx = playerField.findIndex(pm => pm !== null);
-            if (targetIdx !== -1) {
-                const pm = playerField[targetIdx];
-                if (em.atk > pm.atk + atkBonus) {
-                    enemyDamage += (em.atk - (pm.atk + atkBonus));
-                    playerField[targetIdx] = null;
-                }
-            } else {
-                enemyDamage += em.atk;
-            }
-        });
-
-        playerLP -= enemyDamage;
-        atkBonus = 0;
-        summonedThisTurn = false;
-        if (deckPool.length > 0 && hand.length < 5) {
-            hand.push(deckPool.pop());
-        }
-        duelLog.textContent = enemyDamage > 0
-            ? `El rival atacó y te quitó ${enemyDamage} LP. ¡Tu turno!`
-            : `Resististe el ataque enemigo. ¡Tu turno!`;
-        renderDuelBoard();
-        checkDuelWinner();
-    }
-
-    function checkDuelWinner() {
-        if (enemyLP <= 0) {
-            state.cap7Won = true;
-            state.coins += 200;
-            duelOverlay.classList.add('hidden');
-            document.body.style.overflow = '';
-            if (typeof onDuelWon === 'function') onDuelWon(state);
-            return true;
-        }
-        if (playerLP <= 0) {
-            alert("El Cascanueces Maldito te ha derrotado. ¡Inténtalo de nuevo para rescatar a la foquita!");
-            startDuel();
-            return true;
-        }
-        return false;
-    }
-
-    endTurnBtn.addEventListener('click', () => {
-        let totalDamage = 0;
-        playerField.forEach(pm => {
-            if (!pm) return;
-            const totalAtk = pm.atk + atkBonus;
-            const enemyIdx = enemyField.findIndex(em => em !== null);
-            if (enemyIdx !== -1) {
-                const em = enemyField[enemyIdx];
-                if (totalAtk >= em.atk) {
-                    totalDamage += (totalAtk - em.atk);
-                    enemyField[enemyIdx] = null;
-                }
-            } else {
-                totalDamage += totalAtk;
-            }
-        });
-
-        enemyLP -= totalDamage;
-        renderDuelBoard();
-        if (!checkDuelWinner()) {
-            setTimeout(enemyTurn, 650);
-        }
-    });
-
-    surrenderBtn.addEventListener('click', () => {
-        duelOverlay.classList.add('hidden');
-        document.body.style.overflow = '';
-        if (typeof onDuelClosed === 'function') onDuelClosed();
-    });
-
-    function startDuel() {
-        playerLP = 4000;
-        enemyLP = 3000;
-        playerField = [null, null, null];
-        enemyField = [null, null, null];
-        atkBonus = 0;
-        summonedThisTurn = false;
-
-        deckPool = state.deckIds
-            .map(id => ALL_CARDS.find(c => c.id === id))
-            .filter(Boolean)
-            .sort(() => Math.random() - 0.5);
-
-        hand = deckPool.splice(0, 4);
-        duelLog.textContent = "¡Tu turno! Toca una carta de tu mano para invocarla.";
-        document.body.style.overflow = 'hidden';
-        duelOverlay.classList.remove('hidden');
-        renderDuelBoard();
-        showTutorialIfFirstTime();
-    }
-
-    function renderInventoryTab(tab) {
-        deckCountEl.textContent = state.deckIds.length;
-        colCountEl.textContent = state.ownedIds.length;
-        invCoinsEl.textContent = state.coins;
-
-        [tabDeckBtn, tabColBtn, tabShopBtn].forEach(b => b.classList.remove('active'));
-
-        if (tab === 'deck') {
-            tabDeckBtn.classList.add('active');
-            const deckCards = state.deckIds.map(id => ALL_CARDS.find(c => c.id === id)).filter(Boolean);
-            invContent.innerHTML = `<div class="cards-grid-inv">${deckCards.map(c => createCardHTML(c)).join('')}</div>`;
-        } else if (tab === 'collection') {
-            tabColBtn.classList.add('active');
-            invContent.innerHTML = `<div class="cards-grid-inv">${ALL_CARDS.map(c => {
-                const owned = state.ownedIds.includes(c.id);
-                if (owned) return createCardHTML(c);
-                return `
-                    <div class="tcg-card locked-card">
-                        <div class="tcg-card-header"><span>${c.rarity.toUpperCase()}</span></div>
-                        <div class="tcg-card-art">❓</div>
-                        <div class="tcg-card-title">Carta Bloqueada</div>
-                        <div class="tcg-card-ability">Abre sobres para descubrir esta carta.</div>
-                    </div>
-                `;
-            }).join('')}</div>`;
-        } else if (tab === 'shop') {
-            tabShopBtn.classList.add('active');
-            invContent.innerHTML = `
-                <div class="shop-panel">
-                    <div class="pack-box">
-                        <div class="pack-icon">🎁✨</div>
-                        <h3>Sobre Navideño Mágico</h3>
-                        <p>Contiene 3 cartas aleatorias (Común 50%, Especial 25%, Rara 15%, Épica 7%, Legendaria 3%).</p>
-                        <button id="buy-pack-btn" class="btn-primary">Abrir Sobre (⭐ 100)</button>
-                    </div>
-                    <div id="pack-results" class="pack-rewards-row"></div>
-                </div>
-            `;
-            const buyBtn = document.getElementById('buy-pack-btn');
-            buyBtn.addEventListener('click', () => {
-                if (state.coins < 100) {
-                    alert("No tienes suficientes monedas estrella. ¡Gana duelos para conseguir más!");
-                    return;
-                }
-                state.coins -= 100;
-                invCoinsEl.textContent = state.coins;
-                const pulled = rollPackCards();
-                pulled.forEach(c => {
-                    if (!state.ownedIds.includes(c.id)) {
-                        state.ownedIds.push(c.id);
-                        if (state.deckIds.length < 15) state.deckIds.push(c.id);
-                    }
-                });
-                colCountEl.textContent = state.ownedIds.length;
-                document.getElementById('pack-results').innerHTML = pulled.map(c => createCardHTML(c)).join('');
-            });
-        }
-    }
-
-    tabDeckBtn.addEventListener('click', () => renderInventoryTab('deck'));
-    tabColBtn.addEventListener('click', () => renderInventoryTab('collection'));
-    tabShopBtn.addEventListener('click', () => renderInventoryTab('shop'));
-    closeInvBtn.addEventListener('click', () => {
-        invOverlay.classList.add('hidden');
-    });
+    initTutorialControls();
 
     return {
         startDuel,
-        openInventory: (defaultTab = 'deck') => {
-            renderInventoryTab(defaultTab);
-            invOverlay.classList.remove('hidden');
-        },
-        getState: () => state
+        openInventory,
+        closeInventory
     };
+}
+
+function createCardHTML(card, atkBonus = 0, clickable = false) {
+    const stats = card.type === 'criatura'
+        ? `<span>⚔️ ${card.atk + atkBonus}</span><span>🛡️ ${card.def}</span>`
+        : `<span>✨ ${card.type.toUpperCase()}</span>`;
+
+    const artHTML = card.image
+        ? `<div class="tcg-card-art has-img"><img src="${card.image}" alt="${card.name}" onerror="this.parentElement.innerHTML='${card.icon}'"></div>`
+        : `<div class="tcg-card-art">${card.icon}</div>`;
+
+    return `
+        <div class="tcg-card rarity-${card.rarity} ${clickable ? 'playable' : ''}" data-card-id="${card.id}">
+            <div class="tcg-card-header"><span>${card.rarity.toUpperCase()}</span></div>
+            ${artHTML}
+            <div class="tcg-card-title">${card.name}</div>
+            <div class="tcg-card-ability">${card.ability}</div>
+            <div class="tcg-card-stats">${stats}</div>
+        </div>
+    `;
+}
+
+/* ==================== BITÁCORA LATERAL DE COMBATE ==================== */
+function resetBattleLog() {
+    const logEl = document.getElementById('duel-log');
+    if (logEl) logEl.innerHTML = '';
+}
+
+function addBattleLog(message, type = 'info') {
+    const logEl = document.getElementById('duel-log');
+    if (!logEl) return;
+
+    const entry = document.createElement('div');
+    entry.className = `log-entry log-${type}`;
+    entry.textContent = message;
+    logEl.prepend(entry);
+}
+
+/* ==================== VENTANA EMERGENTE DE RESULTADO (GANAR / PERDER) ==================== */
+function hideDuelResultModal() {
+    const modal = document.getElementById('duel-result-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function showDuelResultModal(won) {
+    const overlay = document.getElementById('duel-overlay');
+    if (!overlay || !duelState) return;
+
+    let modal = document.getElementById('duel-result-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'duel-result-modal';
+        modal.className = 'duel-result-modal';
+        overlay.appendChild(modal);
+    }
+
+    if (won) {
+        modal.innerHTML = `
+            <div class="result-card result-win">
+                <div class="result-icon">🏆✨</div>
+                <h3>¡VICTORIA!</h3>
+                <p>Derrotaste a <strong>${duelState.boss.name}</strong> y ganaste <strong>+${duelState.boss.rewardCoins} estrellas</strong>.</p>
+                <div class="result-actions">
+                    <button id="result-exit-btn" class="btn-primary">🚪 Salir</button>
+                </div>
+            </div>
+        `;
+        modal.classList.remove('hidden');
+        document.getElementById('result-exit-btn')?.addEventListener('click', () => {
+            hideDuelResultModal();
+            closeDuelModal();
+        });
+    } else {
+        modal.innerHTML = `
+            <div class="result-card result-lose">
+                <div class="result-icon">💀❄️</div>
+                <h3>¡HAS PERDIDO!</h3>
+                <p><strong>${duelState.boss.name}</strong> redujo tus puntos de vida a 0. ¿Qué deseas hacer?</p>
+                <div class="result-actions">
+                    <button id="result-retry-btn" class="btn-primary">🔄 Reintentar</button>
+                    <button id="result-exit-btn" class="btn-secondary">🚪 Salir</button>
+                </div>
+            </div>
+        `;
+        modal.classList.remove('hidden');
+        document.getElementById('result-retry-btn')?.addEventListener('click', () => {
+            const currentBoss = duelState.boss;
+            hideDuelResultModal();
+            startDuel(currentBoss);
+        });
+        document.getElementById('result-exit-btn')?.addEventListener('click', () => {
+            hideDuelResultModal();
+            closeDuelModal();
+        });
+    }
+}
+
+/* ==================== TUTORIAL DE DUELO ==================== */
+function initTutorialControls() {
+    const modal = document.getElementById('duel-tutorial-modal');
+    const titleEl = document.getElementById('tut-step-title');
+    const descEl = document.getElementById('tut-step-desc');
+    const nextBtn = document.getElementById('tut-next-btn');
+    const skipBtn = document.getElementById('tut-skip-btn');
+    if (!modal || !nextBtn || !skipBtn) return;
+
+    const steps = [
+        {
+            title: '1. Límite por Turno',
+            desc: 'En cada turno puedes invocar hasta 1 criatura (máximo 4 en campo) y activar 1 carta trampa.'
+        },
+        {
+            title: '2. Hechizos y Trampas',
+            desc: 'Las mágicas potencian tu ataque, curan a Yadhi o dañan directo. Las trampas protegen tu vida y debilitan al enemigo.'
+        },
+        {
+            title: '3. Bitácora Lateral',
+            desc: 'Revisa el panel izquierdo para ver cada invocación, trampa o hechizo que ocurra durante el combate.'
+        }
+    ];
+
+    let stepIdx = 0;
+
+    function finishTutorial() {
+        playerState.tutorialSeen = true;
+        savePlayerState();
+        modal.classList.add('hidden');
+    }
+
+    nextBtn.addEventListener('click', () => {
+        stepIdx++;
+        if (stepIdx >= steps.length) {
+            finishTutorial();
+            return;
+        }
+        titleEl.textContent = steps[stepIdx].title;
+        descEl.textContent = steps[stepIdx].desc;
+        nextBtn.textContent = stepIdx === steps.length - 1 ? '¡A Duelo! ⚔️' : 'Siguiente ➔';
+    });
+
+    skipBtn.addEventListener('click', finishTutorial);
+}
+
+/* ==================== INVENTARIO, MAZO Y TIENDA ==================== */
+export function openInventory(tab = 'deck') {
+    const overlay = document.getElementById('inventory-overlay');
+    const contentArea = document.getElementById('inv-content-area');
+    if (!overlay || !contentArea) return;
+
+    overlay.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    updateCountersUI();
+
+    document.getElementById('tab-deck-btn')?.classList.toggle('active', tab === 'deck');
+    document.getElementById('tab-collection-btn')?.classList.toggle('active', tab === 'collection');
+    document.getElementById('tab-shop-btn')?.classList.toggle('active', tab === 'shop');
+
+    if (tab === 'deck') {
+        const deckCards = playerState.deckIds.map(id => ALL_CARDS.find(c => c.id === id)).filter(Boolean);
+        contentArea.innerHTML = `
+            <p class="inv-hint">Este es tu mazo activo de ${deckCards.length} cartas para los duelos contra Krampus.</p>
+            <div class="inv-cards-grid">
+                ${deckCards.map(c => createCardHTML(c)).join('')}
+            </div>
+        `;
+    } else if (tab === 'collection') {
+        contentArea.innerHTML = `
+            <div class="inv-cards-grid">
+                ${ALL_CARDS.map(card => {
+                    const count = playerState.ownedIds.filter(id => id === card.id).length;
+                    if (count === 0) {
+                        return `
+                            <div class="tcg-card locked">
+                                <div class="tcg-card-header"><span>BLOQUEADA</span></div>
+                                <div class="tcg-card-art">❓</div>
+                                <div class="tcg-card-title">Carta #${String(card.id).padStart(2, '0')}</div>
+                                <div class="tcg-card-ability">Abre sobres en la tienda para desbloquearla.</div>
+                                <div class="tcg-card-stats"><span>---</span></div>
+                            </div>
+                        `;
+                    }
+                    return `<div class="card-stack-wrapper">${createCardHTML(card)}<span class="card-qty-badge">x${count}</span></div>`;
+                }).join('')}
+            </div>
+        `;
+    } else if (tab === 'shop') {
+        contentArea.innerHTML = `
+            <div class="shop-pack-box">
+                <h3>🎁 Sobre Especial de Navidad (3 Cartas)</h3>
+                <p>Incluye al menos 1 carta Especial, Rara o Legendaria garantizada.</p>
+                <button id="buy-christmas-pack-btn" class="btn-primary">⭐ Abrir Sobre (100 Estrellas)</button>
+                <div id="pack-pull-result" class="pack-pull-result"></div>
+            </div>
+        `;
+
+        document.getElementById('buy-christmas-pack-btn')?.addEventListener('click', () => {
+            const resultEl = document.getElementById('pack-pull-result');
+            if (playerState.coins < 100) {
+                if (resultEl) resultEl.innerHTML = `<p>⚠️ Necesitas 100 estrellas. ¡Gana duelos en el mapa para conseguir más!</p>`;
+                return;
+            }
+            playerState.coins -= 100;
+            const pulled = rollPackCards();
+            pulled.forEach(c => {
+                playerState.ownedIds.push(c.id);
+                if (playerState.deckIds.length < 15) playerState.deckIds.push(c.id);
+            });
+            savePlayerState();
+            if (resultEl) {
+                resultEl.innerHTML = `
+                    <h4>✨ ¡Nuevas Cartas Obtenidas!</h4>
+                    <div class="inv-cards-grid">${pulled.map(c => createCardHTML(c)).join('')}</div>
+                `;
+            }
+        });
+    }
+}
+
+export function closeInventory() {
+    document.getElementById('inventory-overlay')?.classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+/* ==================== ARENA DE DUELO ==================== */
+export function startDuel(bossConfig = null) {
+    hideDuelResultModal();
+
+    const boss = bossConfig || {
+        name: 'Cascanueces Maldito',
+        icon: '🎭',
+        lp: 3000,
+        rewardCoins: 200
+    };
+
+    const deckCards = playerState.deckIds
+        .map(id => ALL_CARDS.find(c => c.id === id))
+        .filter(Boolean)
+        .sort(() => Math.random() - 0.5);
+
+    const enemyDeck = [
+        { name: 'Soldado de Hojalata', rarity: 'comun', type: 'criatura', icon: '💂', atk: 1200, def: 1000, ability: 'Centinela de Krampus.' },
+        { name: 'Duende Sombrío', rarity: 'especial', type: 'criatura', icon: '👺', atk: 1450, def: 1100, ability: 'Sombra veloz.' },
+        { name: 'Lobo de Escarcha', rarity: 'rara', type: 'criatura', icon: '🐺', atk: 1750, def: 1300, ability: 'Mordida helada.' },
+        { name: 'Gólem de Carbón', rarity: 'especial', type: 'criatura', icon: '🗿', atk: 1600, def: 1800, ability: 'Coraza oscura.' },
+        { name: 'Espectro del Trineo', rarity: 'rara', type: 'criatura', icon: '👻', atk: 1850, def: 1200, ability: 'Grito invernal.' }
+    ].sort(() => Math.random() - 0.5);
+
+    duelState = {
+        boss,
+        turn: 1,
+        playerLP: 4000,
+        maxPlayerLP: 4000,
+        enemyLP: boss.lp,
+        maxEnemyLP: boss.lp,
+        atkBonus: 0,
+        enemyAtkPenalty: 0,
+        shieldBlock: 0,
+        summonedThisTurn: false,
+        trapUsedThisTurn: false,
+        magicUsedThisTurn: false,
+        enemyTrapActive: false,
+        enemyTrapName: '',
+        deck: deckCards.slice(4),
+        hand: deckCards.slice(0, 4),
+        playerField: [null, null, null, null],
+        enemyField: [enemyDeck.pop(), null, null, null],
+        enemyDeck,
+        isOver: false,
+        won: false
+    };
+
+    const overlay = document.getElementById('duel-overlay');
+    if (overlay) overlay.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    if (!playerState.tutorialSeen) {
+        document.getElementById('duel-tutorial-modal')?.classList.remove('hidden');
+    }
+
+    resetBattleLog();
+    addBattleLog(`⚔️ ¡Inicia el duelo contra ${boss.name}!`, 'system');
+    addBattleLog(`🎭 ${boss.name} invocó a ${duelState.enemyField[0].name} (${duelState.enemyField[0].atk} ATK).`, 'enemy');
+    renderDuelBoard();
+}
+
+function closeDuelModal() {
+    hideDuelResultModal();
+    document.getElementById('duel-overlay')?.classList.add('hidden');
+    document.body.style.overflow = '';
+
+    if (duelState && duelState.won && typeof callbacks.onDuelWon === 'function') {
+        callbacks.onDuelWon(playerState);
+    } else if (typeof callbacks.onDuelClosed === 'function') {
+        callbacks.onDuelClosed();
+    }
+}
+
+function renderDuelBoard() {
+    if (!duelState) return;
+
+    const pLp = Math.max(0, duelState.playerLP);
+    const eLp = Math.max(0, duelState.enemyLP);
+
+    const pLpEl = document.getElementById('player-lp');
+    const eLpEl = document.getElementById('enemy-lp');
+    const pBar = document.getElementById('player-lp-bar');
+    const eBar = document.getElementById('enemy-lp-bar');
+    const eName = document.getElementById('enemy-name');
+    const turnLabel = document.getElementById('duel-turn-label');
+    const pSlots = document.getElementById('player-field-slots');
+    const eSlots = document.getElementById('enemy-field-slots');
+    const handEl = document.getElementById('player-hand');
+
+    if (pLpEl) pLpEl.textContent = pLp;
+    if (eLpEl) eLpEl.textContent = eLp;
+    if (pBar) pBar.style.width = `${(pLp / duelState.maxPlayerLP) * 100}%`;
+    if (eBar) eBar.style.width = `${(eLp / duelState.maxEnemyLP) * 100}%`;
+    if (eName) eName.textContent = `${duelState.boss.icon} ${duelState.boss.name}`;
+    if (turnLabel) turnLabel.textContent = `Turno ${duelState.turn} • Tu Turno`;
+
+    if (pSlots) {
+        pSlots.innerHTML = duelState.playerField.map((card, i) => `
+            <div class="field-slot">
+                ${card ? createCardHTML(card, duelState.atkBonus) : `<span class="slot-label">Ranura ${i + 1}</span>`}
+            </div>
+        `).join('');
+    }
+
+    if (eSlots) {
+        eSlots.innerHTML = duelState.enemyField.map((card, i) => `
+            <div class="field-slot">
+                ${card ? createCardHTML(card, -duelState.enemyAtkPenalty) : `<span class="slot-label">Rival ${i + 1}</span>`}
+            </div>
+        `).join('');
+    }
+
+    if (handEl) {
+        handEl.innerHTML = duelState.hand
+            .map(card => createCardHTML(card, duelState.atkBonus, !duelState.isOver))
+            .join('');
+
+        handEl.querySelectorAll('.tcg-card.playable').forEach((cardEl, idx) => {
+            cardEl.addEventListener('click', () => playHandCard(idx));
+        });
+    }
+}
+
+function playHandCard(index) {
+    if (!duelState || duelState.isOver) return;
+    const card = duelState.hand[index];
+    if (!card) return;
+
+    if (card.type === 'criatura') {
+        if (duelState.summonedThisTurn) {
+            addBattleLog(`⚠️ Solo puedes invocar 1 criatura por turno.`, 'system');
+            return;
+        }
+        const freeSlot = duelState.playerField.findIndex(slot => slot === null);
+        if (freeSlot === -1) {
+            addBattleLog(`⚠️ Tu campo de 4 ranuras ya está lleno.`, 'system');
+            return;
+        }
+        duelState.hand.splice(index, 1);
+        duelState.playerField[freeSlot] = card;
+        duelState.summonedThisTurn = true;
+        addBattleLog(`✨ Invocaste a ${card.name} (${card.atk + duelState.atkBonus} ATK) en ranura ${freeSlot + 1}.`, 'player');
+    } else if (card.type === 'magica') {
+        if (duelState.magicUsedThisTurn) {
+            addBattleLog(`⚠️ Solo puedes usar 1 carta mágica por turno.`, 'system');
+            return;
+        }
+        duelState.hand.splice(index, 1);
+        duelState.magicUsedThisTurn = true;
+
+        if (card.id === 6 || card.id === 21) {
+            duelState.atkBonus += 300;
+            addBattleLog(`🪄 Activaste ${card.name}: tus criaturas ganan +300 ATK este turno.`, 'player');
+        } else if (card.id === 7 || card.id === 14 || card.id === 26) {
+            duelState.playerLP = Math.min(4000, duelState.playerLP + 700);
+            addBattleLog(`💖 Activaste ${card.name}: Yadhi recupera +700 LP.`, 'player');
+        } else {
+            const dmgMatch = card.ability.match(/(\d+)/);
+            const dmg = dmgMatch ? parseInt(dmgMatch[1], 10) : 500;
+            duelState.enemyLP -= dmg;
+            addBattleLog(`🔥 Activaste ${card.name}: inflige ${dmg} de daño directo a ${duelState.boss.name}.`, 'player');
+        }
+    } else if (card.type === 'trampa') {
+        if (duelState.trapUsedThisTurn) {
+            addBattleLog(`⚠️ Solo puedes activar 1 carta trampa por turno.`, 'system');
+            return;
+        }
+        duelState.hand.splice(index, 1);
+        duelState.trapUsedThisTurn = true;
+        duelState.enemyAtkPenalty += 400;
+        duelState.shieldBlock += 500;
+        addBattleLog(`🛡️ Activaste trampa ${card.name}: -400 ATK al rival y +500 de escudo para Yadhi.`, 'player');
+    }
+
+    checkDuelEnd();
+    renderDuelBoard();
+}
+
+function executeBattleAndEnemyTurn() {
+    if (!duelState || duelState.isOver) return;
+
+    /* --- FASE 1: ATAQUE DE TUS CRIATURAS --- */
+    let attacked = false;
+    for (let i = 0; i < MAX_FIELD_SLOTS; i++) {
+        const myCard = duelState.playerField[i];
+        if (!myCard) continue;
+
+        attacked = true;
+        const myAtk = myCard.atk + duelState.atkBonus;
+
+        if (duelState.enemyTrapActive) {
+            duelState.enemyTrapActive = false;
+            const trapDmg = 350;
+            duelState.playerLP -= trapDmg;
+            addBattleLog(`⚠️ ¡Trampa rival (${duelState.enemyTrapName}) activada! ${myCard.name} frena su golpe y Yadhi recibe ${trapDmg} LP.`, 'enemy');
+            checkDuelEnd();
+            if (duelState.isOver) {
+                renderDuelBoard();
+                return;
+            }
+            continue;
+        }
+
+        const targetIdx = duelState.enemyField.findIndex(c => c !== null);
+        if (targetIdx !== -1) {
+            const enemyCard = duelState.enemyField[targetIdx];
+            const rivalAtk = Math.max(0, enemyCard.atk - duelState.enemyAtkPenalty);
+
+            if (myAtk >= rivalAtk) {
+                const diff = myAtk - rivalAtk;
+                duelState.enemyField[targetIdx] = null;
+                duelState.enemyLP -= diff;
+                addBattleLog(`⚔️ ${myCard.name} destruyó a ${enemyCard.name}${diff > 0 ? ` e infligió ${diff} LP` : ''}.`, 'player');
+            } else {
+                const diff = rivalAtk - myAtk;
+                duelState.playerField[i] = null;
+                duelState.playerLP -= diff;
+                addBattleLog(`💥 ${myCard.name} cayó ante ${enemyCard.name} y Yadhi perdió ${diff} LP.`, 'enemy');
+            }
+        } else {
+            duelState.enemyLP -= myAtk;
+            addBattleLog(`⚡ ¡Ataque directo! ${myCard.name} golpea a ${duelState.boss.name} por ${myAtk} LP.`, 'player');
+        }
+    }
+
+    if (!attacked) {
+        addBattleLog(`⏭️ Terminaste tu turno sin criaturas atacando.`, 'system');
+    }
+
+    duelState.atkBonus = 0;
+    checkDuelEnd();
+    if (duelState.isOver) {
+        renderDuelBoard();
+        return;
+    }
+
+    /* --- FASE 2: TURNO DEL RIVAL --- */
+    if (duelState.deck.length > 0 && duelState.hand.length < 5) {
+        duelState.hand.push(duelState.deck.pop());
+    }
+
+    const emptyEnemySlot = duelState.enemyField.findIndex(s => s === null);
+    const activeEnemyCount = duelState.enemyField.filter(Boolean).length;
+
+    if (duelState.enemyDeck.length > 0 && emptyEnemySlot !== -1) {
+        const nextEnemy = duelState.enemyDeck.pop();
+        duelState.enemyField[emptyEnemySlot] = nextEnemy;
+        addBattleLog(`🎭 ${duelState.boss.name} invocó a ${nextEnemy.name} (${nextEnemy.atk} ATK).`, 'enemy');
+    } else if (activeEnemyCount === 0 && !duelState.enemyTrapActive) {
+        duelState.enemyTrapActive = true;
+        duelState.enemyTrapName = 'Cepo de Escarcha Oscura';
+        addBattleLog(`🃏 ${duelState.boss.name} se quedó sin criaturas e invocó una carta trampa (${duelState.enemyTrapName}).`, 'enemy');
+    }
+
+    for (let i = 0; i < MAX_FIELD_SLOTS; i++) {
+        const eCard = duelState.enemyField[i];
+        if (!eCard) continue;
+
+        const eAtk = Math.max(0, eCard.atk - duelState.enemyAtkPenalty);
+        const myTargetIdx = duelState.playerField.findIndex(c => c !== null);
+
+        if (myTargetIdx !== -1) {
+            const myTarget = duelState.playerField[myTargetIdx];
+            if (eAtk > myTarget.atk) {
+                const dmg = Math.max(0, eAtk - myTarget.atk - duelState.shieldBlock);
+                duelState.playerField[myTargetIdx] = null;
+                duelState.playerLP -= dmg;
+                addBattleLog(`👹 ${eCard.name} destruyó a ${myTarget.name}${dmg > 0 ? ` y causó ${dmg} LP de daño` : ''}.`, 'enemy');
+            } else {
+                addBattleLog(`🛡️ ${myTarget.name} bloqueó el ataque de ${eCard.name}.`, 'player');
+            }
+        } else {
+            const dmg = Math.max(0, eAtk - duelState.shieldBlock);
+            duelState.playerLP -= dmg;
+            addBattleLog(`🔥 ${eCard.name} ataca directo a Yadhi por ${dmg} LP.`, 'enemy');
+        }
+    }
+
+    duelState.shieldBlock = 0;
+    duelState.enemyAtkPenalty = 0;
+    duelState.summonedThisTurn = false;
+    duelState.trapUsedThisTurn = false;
+    duelState.magicUsedThisTurn = false;
+    duelState.turn++;
+
+    checkDuelEnd();
+    renderDuelBoard();
+}
+
+function checkDuelEnd() {
+    if (!duelState || duelState.isOver) return;
+
+    if (duelState.enemyLP <= 0) {
+        duelState.enemyLP = 0;
+        duelState.isOver = true;
+        duelState.won = true;
+        playerState.coins += duelState.boss.rewardCoins;
+        savePlayerState();
+        addBattleLog(`🏆 ¡VICTORIA! Ganaste +${duelState.boss.rewardCoins} estrellas.`, 'win');
+        showDuelResultModal(true);
+    } else if (duelState.playerLP <= 0) {
+        duelState.playerLP = 0;
+        duelState.isOver = true;
+        duelState.won = false;
+        addBattleLog(`💀 Yadhi se quedó sin LP.`, 'enemy');
+        showDuelResultModal(false);
+    }
 }

@@ -10,8 +10,8 @@
 <body>
 
     <canvas id="global-snow" class="active"></canvas>
-    <div id="yt-music-player" style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; bottom:0; right:0;"></div>
-    <div id="yt-krampus-player" style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; bottom:0; right:0;"></div>
+    <canvas id="global-snow" class="active"></canvas>
+    <audio id="bg-music" preload="none" loop></audio>
 
     <div class="nav-dropdown-wrapper">
         <button id="menu-toggle-btn" class="menu-toggle-btn" aria-label="Abrir menú">
@@ -229,27 +229,6 @@
                 <button id="prev-comic-btn" class="btn-secondary btn-sm">⬅ Anterior</button>
                 <span id="comic-tap-hint" class="comic-tap-hint">👆 Presiona la página para pasar ➔</span>
                 <button id="next-comic-btn" class="btn-primary btn-sm">Siguiente ➔</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="comic-overlay" class="comic-overlay hidden">
-        <div class="comic-book-wrapper">
-            <div class="comic-topbar">
-                <span id="comic-episode-badge" class="comic-badge">📖 Capítulo 07 • El Secuestro</span>
-                <span id="comic-page-indicator" class="comic-page-indicator">Página 1 de 4</span>
-                <button id="close-comic-btn" class="comic-close-btn" aria-label="Cerrar cómic">&times;</button>
-            </div>
-
-            <div class="comic-flip-viewport">
-                <div id="comic-page-sheet" class="comic-page-sheet">
-                    <div id="comic-grid-4" class="comic-grid-4"></div>
-                </div>
-            </div>
-
-            <div class="comic-controls">
-                <button id="prev-comic-btn" class="btn-secondary">⬅ Página Anterior</button>
-                <button id="next-comic-btn" class="btn-primary">Pasar Página ➔</button>
             </div>
         </div>
     </div>

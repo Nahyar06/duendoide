@@ -1,4 +1,4 @@
-export function initComic({ onEnterComic, onExitComic, onComicFinished }) {
+export function initComic({ onEnterComic, onExitComic, onComicFinished } = {}) {
     const comicOverlay = document.getElementById('comic-overlay');
     const closeComicBtn = document.getElementById('close-comic-btn');
     const pageSheet = document.getElementById('comic-page-sheet');
@@ -10,32 +10,32 @@ export function initComic({ onEnterComic, onExitComic, onComicFinished }) {
     const nextBtn = document.getElementById('next-comic-btn');
 
     const comicPages = [
-        "assets/img/books/libro1/cap07/cap7_p1.jpg",
-        "assets/img/books/libro1/cap07/cap7_p2.jpg",
-        "assets/img/books/libro1/cap07/cap7_p3.jpg"
+        'assets/img/books/libro1/cap07/cap7_p1.jpg',
+        'assets/img/books/libro1/cap07/cap7_p2.jpg',
+        'assets/img/books/libro1/cap07/cap7_p3.jpg'
     ];
 
     let currentPage = 0;
     let isFlipping = false;
 
     function renderPage(index) {
-        episodeBadge.textContent = "📖 Capítulo 07 • Polo Norte";
-        pageIndicator.textContent = `Página ${index + 1} de ${comicPages.length}`;
-        fullImage.src = comicPages[index];
+        if (episodeBadge) episodeBadge.textContent = '📖 Capítulo 07 • Polo Norte';
+        if (pageIndicator) pageIndicator.textContent = `Página ${index + 1} de ${comicPages.length}`;
+        if (fullImage) fullImage.src = comicPages[index];
 
-        prevBtn.disabled = index === 0;
+        if (prevBtn) prevBtn.disabled = index === 0;
 
         if (index < comicPages.length - 1) {
-            tapHint.textContent = "👆 Presiona la página para pasar ➔";
-            nextBtn.textContent = "Siguiente ➔";
+            if (tapHint) tapHint.textContent = '👆 Presiona la página para pasar ➔';
+            if (nextBtn) nextBtn.textContent = 'Siguiente ➔';
         } else {
-            tapHint.textContent = "⚔️ Presiona la página para ir al duelo";
-            nextBtn.textContent = "⚔️ Ir al Duelo";
+            if (tapHint) tapHint.textContent = '⚔️ Presiona la página para ir al duelo';
+            if (nextBtn) nextBtn.textContent = '⚔️ Ir al Duelo';
         }
     }
 
     function flipToPage(newIndex, direction) {
-        if (isFlipping) return;
+        if (isFlipping || !pageSheet) return;
         isFlipping = true;
         const flipClass = direction === 'next' ? 'flipping-next' : 'flipping-prev';
         pageSheet.classList.add(flipClass);
@@ -63,24 +63,28 @@ export function initComic({ onEnterComic, onExitComic, onComicFinished }) {
         currentPage = 0;
         renderPage(0);
         document.body.style.overflow = 'hidden';
-        comicOverlay.classList.remove('hidden');
+        if (comicOverlay) comicOverlay.classList.remove('hidden');
         if (typeof onEnterComic === 'function') onEnterComic();
     }
 
     function closeComic(restoreMusic = true) {
-        comicOverlay.classList.add('hidden');
+        if (comicOverlay) comicOverlay.classList.add('hidden');
         document.body.style.overflow = '';
         if (restoreMusic && typeof onExitComic === 'function') onExitComic();
     }
 
-    pageSheet.addEventListener('click', advanceComic);
-    nextBtn.addEventListener('click', advanceComic);
+    if (pageSheet) pageSheet.addEventListener('click', advanceComic);
+    if (nextBtn) nextBtn.addEventListener('click', advanceComic);
 
-    prevBtn.addEventListener('click', () => {
-        if (currentPage > 0) flipToPage(currentPage - 1, 'prev');
-    });
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 0) flipToPage(currentPage - 1, 'prev');
+        });
+    }
 
-    closeComicBtn.addEventListener('click', () => closeComic(true));
+    if (closeComicBtn) {
+        closeComicBtn.addEventListener('click', () => closeComic(true));
+    }
 
     return { openComic, closeComic };
 }

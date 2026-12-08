@@ -50,7 +50,7 @@ export const aventuras = [
         titulo: "Una Navidad Mágica en el Polo Norte",
         categoria: "fantasia",
         ubicacion: "📍 Polo Norte",
-        imagen: "aassets/img/books/libro1/album/foto6.jpg",
+        imagen: "assets/img/books/libro1/album/foto6.jpg",
         descripcion: "Yadhira se abrigó con su mejor atuendo festivo y viajó al mismísimo Polo Norte para celebrar la Navidad de una manera única. Bajo el espectacular baile de las auroras boreales y el cielo estrellado, se reencontró con su gran amigo el hámster gigante, quien esta vez llegó de incógnito navideño y montado sobre un carismático reno para repartir alegría."
     },
     {

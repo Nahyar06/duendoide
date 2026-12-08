@@ -1,3 +1,4 @@
+/* ==================== OVERLAYS PRINCIPALES ==================== */
 .duel-overlay,
 .inventory-overlay {
     position: fixed;
@@ -7,16 +8,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    padding: 8px;
     overflow-y: auto;
     color: #ffffff;
 }
 
 .duel-overlay.hidden,
 .inventory-overlay.hidden {
-    display: none;
+    display: none !important;
 }
 
+/* ==================== MODAL DE TUTORIAL ==================== */
 .duel-tutorial-modal {
     position: fixed;
     inset: 0;
@@ -29,7 +31,7 @@
 }
 
 .duel-tutorial-modal.hidden {
-    display: none;
+    display: none !important;
 }
 
 .tutorial-card {
@@ -57,74 +59,78 @@
     margin-bottom: 1.2rem;
 }
 
-.tutorial-dots {
-    display: flex;
-    justify-content: center;
-    gap: 0.45rem;
-    margin-bottom: 1.2rem;
-}
-
-.tut-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #576574;
-}
-
-.tut-dot.active {
-    background: #f1c40f;
-    transform: scale(1.2);
-}
-
 .tutorial-actions {
     display: flex;
     justify-content: space-between;
     gap: 0.8rem;
 }
 
+/* ==================== ARENA DE DUELO (VIDAS Y BITÁCORA A LOS COSTADOS) ==================== */
 .duel-arena {
     width: 100%;
-    max-width: 960px;
+    max-width: 1320px;
+    height: calc(100dvh - 16px);
+    max-height: 860px;
     background: #131122;
-    border: 3px solid #f1c40f;
-    border-radius: 20px;
-    padding: 1.1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
+    border: 2.5px solid #f1c40f;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 230px 1fr 175px;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+        "enemy turn player"
+        "log   field player"
+        "log   field player"
+        "log   bottom player";
+    gap: 8px 12px;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
-.duel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.8rem;
-    flex-wrap: wrap;
+/* Libera los hijos de duel-header y duel-field para ubicarlos en la grilla */
+.duel-header,
+.duel-field {
+    display: contents;
+}
+
+.enemy-hud {
+    grid-area: enemy;
+    border: 1.5px solid rgba(255, 71, 87, 0.45);
+}
+
+.player-hud {
+    grid-area: player;
+    border: 1.5px solid rgba(46, 204, 113, 0.45);
 }
 
 .duelist-hud {
-    flex: 1;
-    min-width: 210px;
     background: #1e1b34;
-    padding: 0.6rem 0.9rem;
     border-radius: 12px;
-    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
 }
 
 .duelist-name {
     display: block;
     font-family: 'Fredoka', sans-serif;
     font-size: 0.95rem;
-    margin-bottom: 0.3rem;
+    font-weight: 700;
+    line-height: 1.2;
 }
 
 .lp-bar-wrap {
     width: 100%;
-    height: 10px;
+    height: 12px;
     background: #2f3542;
-    border-radius: 10px;
+    border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 0.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .lp-bar {
@@ -140,83 +146,201 @@
     background: linear-gradient(90deg, #ff4757, #c0392b);
 }
 
+.lp-text {
+    font-size: 0.98rem;
+    font-weight: 700;
+}
+
 .duel-turn-badge {
+    grid-area: turn;
+    justify-self: center;
+    align-self: center;
     background: #f1c40f;
     color: #1e272e;
     font-family: 'Fredoka', sans-serif;
     font-weight: 700;
-    padding: 0.4rem 1rem;
+    font-size: 0.82rem;
+    padding: 3px 16px;
     border-radius: 50px;
 }
 
-.duel-field {
-    background: radial-gradient(circle, #221f3b 0%, #121024 100%);
-    border: 2px solid rgba(241, 196, 15, 0.3);
-    border-radius: 14px;
-    padding: 0.85rem;
+/* ==================== BITÁCORA LATERAL DE COMBATE ==================== */
+.duel-log-banner {
+    grid-area: log;
+    background: #19162e;
+    border: 1.5px solid rgba(241, 196, 15, 0.35);
+    border-radius: 12px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
+    gap: 6px;
+    overflow-y: auto;
+    text-align: left;
+    min-height: 0;
+}
+
+.duel-log-banner::before {
+    content: "📜 Bitácora de Batalla";
+    display: block;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.82rem;
+    color: #f1c40f;
+    border-bottom: 1px solid rgba(241, 196, 15, 0.25);
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+}
+
+.log-entry {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 3px solid #95a5a6;
+    color: #ecf0f1;
+}
+
+.log-entry.log-player {
+    border-left-color: #2ecc71;
+    background: rgba(46, 204, 113, 0.1);
+}
+
+.log-entry.log-enemy {
+    border-left-color: #ff4757;
+    background: rgba(255, 71, 87, 0.12);
+}
+
+.log-entry.log-win {
+    border-left-color: #f1c40f;
+    background: rgba(241, 196, 15, 0.2);
+    color: #ffeaa7;
+    font-weight: 700;
+}
+
+/* ==================== FILAS DE 4 RANURAS EN EL CENTRO ==================== */
+.enemy-row {
+    grid-row: 2;
+    grid-column: 2;
+}
+
+.player-row {
+    grid-row: 3;
+    grid-column: 2;
 }
 
 .field-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.7rem;
-    min-height: 125px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    align-items: center;
+    justify-items: center;
+    padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(241, 196, 15, 0.22);
+    border-radius: 10px;
+    min-height: 0;
 }
 
 .field-slot {
-    background: rgba(255, 255, 255, 0.04);
-    border: 2px dashed rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
+    width: 100%;
+    height: 100%;
+    min-height: 112px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.18);
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.45rem;
+    padding: 3px;
+    box-sizing: border-box;
 }
 
-.duel-log-banner {
-    text-align: center;
-    background: rgba(241, 196, 15, 0.14);
-    border: 1px solid rgba(241, 196, 15, 0.45);
-    color: #ffeaa7;
-    padding: 0.45rem 0.8rem;
-    border-radius: 10px;
-    font-size: 0.9rem;
-    font-weight: 700;
+.slot-label {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: 600;
 }
 
+/* Cartas compactas dentro de las 4 ranuras del campo */
+.field-row .tcg-card {
+    width: 100%;
+    max-width: 115px;
+    min-width: 0;
+    padding: 4px 5px;
+    gap: 2px;
+    border-radius: 8px;
+}
+
+.field-row .tcg-card-header {
+    font-size: 0.54rem;
+}
+
+.field-row .tcg-card-art {
+    height: 48px;
+}
+
+.field-row .tcg-card-title {
+    font-size: 0.68rem;
+}
+
+.field-row .tcg-card-ability {
+    display: none;
+}
+
+.field-row .tcg-card-stats {
+    font-size: 0.66rem;
+    padding-top: 2px;
+}
+
+/* ==================== ZONA INFERIOR (MANO Y BOTONES) ==================== */
 .duel-bottom {
+    grid-area: bottom;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 6px;
 }
 
 .player-hand {
     display: flex;
-    gap: 0.65rem;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
     overflow-x: auto;
-    padding-bottom: 0.3rem;
+    padding: 2px 0;
 }
 
+.duel-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ==================== CARTAS TCG (MANO E INVENTARIO) ==================== */
 .tcg-card {
-    min-width: 135px;
-    max-width: 150px;
+    width: 132px;
+    min-width: 132px;
     background: #23203d;
     border: 2.5px solid #95a5a6;
-    border-radius: 12px;
-    padding: 0.55rem;
+    border-radius: 11px;
+    padding: 5px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.3rem;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    gap: 3px;
+    box-sizing: border-box;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.tcg-card:hover {
+.tcg-card.playable {
+    cursor: pointer;
+}
+
+.tcg-card.playable:hover {
     transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(241, 196, 15, 0.45);
 }
 
 .tcg-card.rarity-especial { border-color: #2ecc71; }
@@ -231,48 +355,66 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.75rem;
+    font-size: 0.6rem;
     font-weight: 700;
+    line-height: 1;
 }
 
 .tcg-card-art {
-    font-size: 2rem;
+    width: 100%;
+    height: 68px;
+    font-size: 1.8rem;
     text-align: center;
-    padding: 0.35rem 0;
     background: rgba(0, 0, 0, 0.25);
-    border-radius: 8px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tcg-card-art.has-img {
+    padding: 0;
+    background: #ffffff;
+}
+
+.tcg-card-art.has-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .tcg-card-title {
     font-family: 'Fredoka', sans-serif;
-    font-size: 0.85rem;
+    font-size: 0.74rem;
+    font-weight: 700;
     color: #ffffff;
-    line-height: 1.2;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .tcg-card-ability {
-    font-size: 0.72rem;
+    font-size: 0.62rem;
     color: #bdc3c7;
-    line-height: 1.25;
+    line-height: 1.15;
+    height: 2.3em;
+    overflow: hidden;
 }
 
 .tcg-card-stats {
     display: flex;
-    justify-content: space-between;
-    font-size: 0.76rem;
+    justify-content: space-around;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #ffeaa7;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
-    padding-top: 0.25rem;
+    padding-top: 2px;
 }
 
-.duel-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.8rem;
-}
-
+/* ==================== MODAL DE INVENTARIO Y TIENDA ==================== */
 .inventory-container {
     width: 100%;
     max-width: 960px;
@@ -330,65 +472,138 @@
     padding-right: 0.3rem;
 }
 
+.inv-cards-grid,
 .cards-grid-inv {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 0.85rem;
+    justify-items: center;
 }
 
-.cards-grid-inv .tcg-card {
-    max-width: none;
+.card-stack-wrapper {
+    position: relative;
+    display: inline-block;
 }
 
+.card-qty-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #f1c40f;
+    color: #1e272e;
+    font-weight: 800;
+    font-size: 0.75rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.tcg-card.locked,
 .tcg-card.locked-card {
     opacity: 0.45;
     filter: grayscale(1);
     cursor: default;
 }
 
+.shop-pack-box,
 .shop-panel {
     text-align: center;
     padding: 1.5rem 1rem;
-}
-
-.pack-box {
-    display: inline-flex;
+    display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.8rem;
-    background: linear-gradient(145deg, #2c2255, #1b1438);
-    border: 3px solid #f1c40f;
-    border-radius: 20px;
-    padding: 1.8rem;
-    max-width: 340px;
-    box-shadow: 0 15px 35px rgba(241, 196, 15, 0.25);
-}
-
-.pack-icon {
-    font-size: 3.6rem;
-}
-
-.pack-rewards-row {
-    display: flex;
-    justify-content: center;
     gap: 0.85rem;
-    flex-wrap: wrap;
-    margin-top: 1.4rem;
 }
 
-.tcg-card-art.has-img {
-    padding: 0;
-    height: 92px;
-    background: #ffffff;
-    overflow: hidden;
+.pack-pull-result {
+    width: 100%;
+    margin-top: 1rem;
+}
+
+/* ==================== RESPONSIVE PARA PANTALLAS PEQUEÑAS ==================== */
+@media (max-width: 900px) {
+    .duel-arena {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto auto auto auto;
+        grid-template-areas:
+            "enemy player"
+            "turn  turn"
+            "enemyRow enemyRow"
+            "playerRow playerRow"
+            "log   log"
+            "bottom bottom";
+        overflow-y: auto;
+    }
+
+    .enemy-row { grid-area: enemyRow; }
+    .player-row { grid-area: playerRow; }
+    .duel-log-banner { max-height: 90px; }
+}
+
+/* ==================== VENTANA EMERGENTE DE FIN DE DUELO ==================== */
+.duel-result-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 14, 0.86);
+    backdrop-filter: blur(4px);
+    z-index: 13600;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 1rem;
+    animation: fadeInResult 0.25s ease;
 }
 
-.tcg-card-art.has-img img {
+.duel-result-modal.hidden {
+    display: none !important;
+}
+
+.result-card {
+    background: linear-gradient(160deg, #231e3d 0%, #141126 100%);
+    border: 3px solid #f1c40f;
+    border-radius: 22px;
+    max-width: 400px;
     width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
+    padding: 2rem 1.6rem;
+    text-align: center;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.85);
+}
+
+.result-card.result-lose {
+    border-color: #ff4757;
+}
+
+.result-icon {
+    font-size: 3.2rem;
+    margin-bottom: 0.6rem;
+}
+
+.result-card h3 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.8rem;
+    margin: 0 0 0.6rem;
+    color: #ffeaa7;
+}
+
+.result-card.result-lose h3 {
+    color: #ff6b81;
+}
+
+.result-card p {
+    color: #dcdde1;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+}
+
+@keyframes fadeInResult {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
 }
